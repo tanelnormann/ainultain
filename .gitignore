@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dev-dist/
+# Genereeritakse käsuga `npm run content` failist content/*.csv
+public/content/pakk.json
+*.log
+.DS_Store
