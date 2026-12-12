@@ -25,6 +25,13 @@ export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
           üle vaadatud ja need ei ole ametlik õppematerjal. Ära õpi nende järgi.
         </div>
       )}
+      {!pack.placeholder && pack.reviewPending && (
+        <div class="placeholder-banner" role="alert">
+          <strong>Ootab meditsiinilist ülevaatust.</strong> Küsimused on kirjutatud avalike TCCC juhendite põhjal,
+          aga meditsiinitaustaga inimene pole neid veel kontrollinud. Kui midagi erineb sellest, mida instruktor
+          õpetab, kehtib instruktori õpetus.
+        </div>
+      )}
       <h2>{pack.title}</h2>
       <p class="today">
         {stats.due > 0

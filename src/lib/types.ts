@@ -17,6 +17,8 @@ interface BaseItem {
   source: string;
   author: string;
   reviewer: string;
+  /** Meditsiiniline ülevaatus on tegemata (tabelis ylevaataja = "OOTAB ÜLEVAATUST"). */
+  reviewPending?: boolean;
   /** AAAA-KK-PP */
   reviewBy: string;
 }
@@ -45,6 +47,8 @@ export interface Pack {
   title: string;
   description: string;
   placeholder: boolean;
+  /** Vähemalt üks küsimus ootab ülevaatust. */
+  reviewPending?: boolean;
   generatedAt: string;
   items: Item[];
 }

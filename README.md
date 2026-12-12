@@ -2,9 +2,10 @@
 
 Iseõppe kordamisäpp Kaitseliidu üksikvõitlejale. Esimene teema on **TCCC** (taktikaline lahingumeditsiin).
 
-> **NB: praegune sisu on PLACEHOLDER.** Failis `content/tccc.csv` on 14 näidisküsimust äpi katsetamiseks.
-> Neid pole meditsiiniliselt üle vaadatud ja need ei ole ametlik õppematerjal. Enne päris kasutust tuleb
-> need asendada üle vaadatud sisuga (vt [Sisu lisamine](#sisu-lisamine)).
+> **NB: sisu ootab meditsiinilist ülevaatust.** Failis `content/tccc.csv` on 60 TCCC ASM-taseme küsimust
+> (raamistik MARCH, alus CoTCCC TCCC juhend 2026-05-01). Need on AI kirjutatud mustand, mida meditsiinitaustaga
+> inimene pole veel kontrollinud, ja need ei ole ametlik õppematerjal. Äpp näitab seda hoiatust seni, kuni
+> igal real on ülevaataja nimi. Ülevaataja juhend: [content/ULEVAATAJALE.md](content/ULEVAATAJALE.md).
 
 ## Mis see on
 
@@ -73,7 +74,7 @@ Sisu kirjutatakse tabelisse, mitte koodi. Programmeerimist pole vaja.
 | `valjas_harjutada` | Valikuline: mida tuleb harjutada praktiliselt, juhendajaga |
 | `allikas` | Kust info pärit on (avalik juhend, peatükk) |
 | `autor` | Kes küsimuse kirjutas |
-| `ylevaataja` | Kes selle üle vaatas. **Peab olema autorist erinev inimene.** Meditsiinisisu puhul meditsiinitaustaga. |
+| `ylevaataja` | Kes selle üle vaatas. **Peab olema autorist erinev inimene.** Meditsiinisisu puhul meditsiinitaustaga. Kuni ülevaatus on tegemata, on siin `OOTAB ÜLEVAATUST` ja äpp näitab hoiatust. |
 | `yle_vaadata_hiljemalt` | Kuupäev kujul `AAAA-KK-PP`. Pärast seda annab kontroll hoiatuse. |
 
 Paki nimi ja kirjeldus on failis `content/tccc.meta.json`. Kui sisu on päris (mitte näidis), pane sinna
@@ -133,7 +134,7 @@ tests/                testid
 ## Veel tegemata / otsustamata
 
 - **TO FILL IN:** kuhu saata sisuvead (`src/config.ts`, `ERROR_REPORT_CONTACT`).
-- Päris TCCC sisu koos ülevaatajaga (meditsiinitaustaga) asendama PLACEHOLDER-küsimused.
+- **TO FILL IN:** meditsiiniline ülevaataja TCCC pakile (vt `content/ULEVAATAJALE.md`).
 - Kus äpp üles pannakse (nt GitHub Pages) ja kes on andmekaitse mõttes vastutav.
 - Raporti järgmise etapi asjad: ettevalmistuspakk enne õppust (sihtkuupäevaga), pildilt koha leidmine,
   nädalane meeldetuletus, QR-varukoopia.

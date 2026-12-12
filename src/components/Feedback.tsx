@@ -38,6 +38,10 @@ export function Feedback({ item, correct, answer, children, confidentError, onNe
           <span class="label">Harjuta väljas:</span> {item.fieldPractice}
         </p>
       )}
+      <p class="source muted small">
+        <span class="label">Allikas:</span> {item.source}
+        {item.reviewPending && ' (ootab meditsiinilist ülevaatust)'}
+      </p>
       <div class="row">
         <button class="primary" onClick={onNext} autoFocus>
           Edasi
