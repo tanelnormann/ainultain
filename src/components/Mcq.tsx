@@ -1,0 +1,63 @@
+import { useMemo, useState } from 'preact/hooks';
+import { shuffle } from '../lib/shuffle';
+import type { Confidence, McqItem, Outcome } from '../lib/types';
+import { ConfidenceButtons } from './Confidence';
+import { Feedback } from './Feedback';
+
+interface Props {
+  item: McqItem;
+  onAnswer: (o: Outcome) => void;
+  onNext: () => void;
+}
+
+/** Valikvastus: tagasiside näidatakse alati, et vale variant meelde ei jääks. */
+export function Mcq({ item, onAnswer, onNext }: Props) {
+  const options = useMemo(() => shuffle([item.answer, ...item.distractors]), [item]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [done, setDone] = useState<{ correct: boolean; confidence?: Confidence } | null>(null);
+
+  const submit = (confidence?: Confidence) => {
+    if (picked === null) return;
+    const correct = picked === item.answer;
+    setDone({ correct, confidence });
+    onAnswer({ kind: 'checked', correct, confidence });
+  };
+
+  return (
+    <div class="exercise">
+      <ul class="options">
+        {options.map((o) => {
+          let cls = 'option';
+          if (done) {
+            if (o === item.answer) cls += ' correct';
+            else if (o === picked) cls += ' wrong';
+          } else if (o === picked) cls += ' selected';
+          return (
+            <li key={o}>
+              <button class={cls} disabled={!!done} aria-pressed={o === picked} onClick={() => setPicked(o)}>
+                {o}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {!done &&
+        (item.safetyCritical ? (
+          <ConfidenceButtons disabled={picked === null} onPick={submit} />
+        ) : (
+          <button class="primary" disabled={picked === null} onClick={() => submit()}>
+            Vasta
+          </button>
+        ))}
+      {done && (
+        <Feedback
+          item={item}
+          correct={done.correct}
+          answer={done.correct ? undefined : item.answer}
+          confidentError={!done.correct && done.confidence === 'sure'}
+          onNext={onNext}
+        />
+      )}
+    </div>
+  );
+}
