@@ -20,6 +20,12 @@ export const COLUMNS = [
   'yle_vaadata_hiljemalt'
 ];
 
+/**
+ * Kui veerus "ylevaataja" on "OOTAB ÜLEVAATUST" (või muu "ootab ..." tekst), pole küsimust veel
+ * üle vaadatud. Äpp näitab siis selget hoiatust. Ülevaataja asendab selle oma nimega.
+ */
+export const REVIEW_PENDING = /^ootab\b/i;
+
 const TYPE_MAP = {
   kaart: 'flashcard',
   valik: 'mcq',
@@ -224,6 +230,7 @@ export function convertCsv(csvText, opts = {}) {
       source: r.allikas,
       author: r.autor,
       reviewer: r.ylevaataja,
+      reviewPending: REVIEW_PENDING.test(r.ylevaataja ?? ''),
       reviewBy: r.yle_vaadata_hiljemalt
     };
     if (r.valjas_harjutada) item.fieldPractice = r.valjas_harjutada;
@@ -277,6 +284,7 @@ export function buildPack(meta, items, generatedAt = new Date().toISOString()) {
     title: meta.title,
     description: meta.description ?? '',
     placeholder: meta.placeholder === true,
+    reviewPending: items.some((i) => i.reviewPending === true),
     generatedAt,
     items
   };

@@ -68,15 +68,35 @@ describe('convertCsv', () => {
     ).toEqual([]);
   });
 
-  it('näidispakk (content/tccc.csv) läbib kontrolli', () => {
+  it('"OOTAB ÜLEVAATUST" ülevaataja veerus märgib küsimuse ülevaatamata', () => {
+    const { items, errors } = convertCsv(csv(row({ ylevaataja: 'OOTAB ÜLEVAATUST' }), row({ id: 'k2' })), {
+      today: '2026-01-01'
+    });
+    expect(errors).toEqual([]);
+    expect(items[0].reviewPending).toBe(true);
+    expect(items[1].reviewPending).toBe(false);
+    expect(buildPack({ id: 'p', title: 'P' }, items).reviewPending).toBe(true);
+    expect(buildPack({ id: 'p', title: 'P' }, [items[1]]).reviewPending).toBe(false);
+  });
+
+  it('TCCC pakk (content/tccc.csv) läbib kontrolli ja on märgitud ülevaatust ootavaks', () => {
     const meta = JSON.parse(readFileSync('content/tccc.meta.json', 'utf8'));
     const { items, errors } = convertCsv(readFileSync('content/tccc.csv', 'utf8'), { placeholderPack: meta.placeholder });
     expect(errors).toEqual([]);
-    expect(items.length).toBeGreaterThanOrEqual(10);
-    expect(meta.placeholder).toBe(true);
-    for (const item of items) expect(item.question).toMatch(/^\[PLACEHOLDER\]/);
+    expect(meta.placeholder).toBe(false);
+    expect(items.length).toBeGreaterThanOrEqual(40);
+    expect(items.length).toBeLessThanOrEqual(80);
+    // Kõik kolm harjutusetüüpi on kasutusel ja ohutuskriitilisi küsimusi on.
+    expect(new Set(items.map((i) => i.type))).toEqual(new Set(['flashcard', 'mcq', 'ordering']));
+    expect(items.some((i) => i.safetyCritical)).toBe(true);
+    for (const item of items) {
+      // Iga küsimus viitab allikale. Kuni meditsiiniline ülevaatus on tegemata, peab see olema näha.
+      expect(item.source.length).toBeGreaterThan(10);
+      if (item.reviewPending) expect(item.reviewer).toMatch(/^ootab/i);
+    }
     const pack = buildPack(meta, items, '2026-01-01T00:00:00Z');
-    expect(pack.placeholder).toBe(true);
+    expect(pack.placeholder).toBe(false);
+    if (items.some((i) => i.reviewPending)) expect(meta.description).toMatch(/ÜLEVAATUST/);
   });
 });
 

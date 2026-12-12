@@ -79,6 +79,9 @@ export function App() {
           </button>
         </h1>
         {pack?.placeholder && <span class="badge placeholder">PLACEHOLDER</span>}
+        {pack && !pack.placeholder && pack.reviewPending && (
+          <span class="badge placeholder">OOTAB ÜLEVAATUST</span>
+        )}
       </header>
       <main>{body}</main>
     </div>
