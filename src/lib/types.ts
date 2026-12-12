@@ -1,0 +1,76 @@
+import type { Card } from 'ts-fsrs';
+
+export type ItemType = 'flashcard' | 'mcq' | 'ordering';
+
+interface BaseItem {
+  id: string;
+  /** Tõsta ainult siis, kui õige vastus muutub. Siis algab selle küsimuse kordamine otsast. */
+  version: number;
+  type: ItemType;
+  topic: string;
+  safetyCritical: boolean;
+  question: string;
+  /** Üks lause, mida näidatakse pärast vastamist. */
+  explanation: string;
+  /** Mida tuleb harjutada väljas, juhendajaga (äpp seda ei õpeta). */
+  fieldPractice?: string;
+  source: string;
+  author: string;
+  reviewer: string;
+  /** AAAA-KK-PP */
+  reviewBy: string;
+}
+
+export interface FlashcardItem extends BaseItem {
+  type: 'flashcard';
+  answer: string;
+}
+
+export interface McqItem extends BaseItem {
+  type: 'mcq';
+  answer: string;
+  distractors: string[];
+}
+
+export interface OrderingItem extends BaseItem {
+  type: 'ordering';
+  /** Õiges järjekorras. */
+  steps: string[];
+}
+
+export type Item = FlashcardItem | McqItem | OrderingItem;
+
+export interface Pack {
+  id: string;
+  title: string;
+  description: string;
+  placeholder: boolean;
+  generatedAt: string;
+  items: Item[];
+}
+
+/** Kindlusenupp ohutuskriitilistel küsimustel. */
+export type Confidence = 'sure' | 'unsure' | 'guess';
+
+/** Mis juhtus ühel vastamisel. */
+export type Outcome =
+  | { kind: 'self'; grade: 1 | 2 | 3 | 4 } // mälukaart: kasutaja hindab ise (Again..Easy)
+  | { kind: 'checked'; correct: boolean; confidence?: Confidence }; // valik / järjestus
+
+export interface ItemProgress {
+  itemId: string;
+  itemVersion: number;
+  card: Card;
+  /** Viimati vastati valesti, kuigi kasutaja oli kindel. Selline kaart tuleb järjekorras ette. */
+  confidentError: boolean;
+}
+
+export interface ReviewEntry {
+  itemId: string;
+  itemVersion: number;
+  /** ISO aeg */
+  at: string;
+  rating: number;
+  correct: boolean | null;
+  confidence?: Confidence;
+}

@@ -1,0 +1,31 @@
+{
+  "name": "kordamine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run content && vite",
+    "build": "npm run content && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "content": "node scripts/csv-to-json.mjs content/tccc.csv public/content/pakk.json",
+    "check-content": "node scripts/csv-to-json.mjs --check content/tccc.csv"
+  },
+  "dependencies": {
+    "idb": "8.0.4",
+    "preact": "10.29.8",
+    "ts-fsrs": "5.4.2"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "2.10.6",
+    "@types/node": "22.20.8",
+    "fake-indexeddb": "6.2.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

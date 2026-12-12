@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'preact/hooks';
+import { About } from './components/About';
+import { DataPage } from './components/DataPage';
+import { Home } from './components/Home';
+import { Session, type Mistake } from './components/Session';
+import { Summary } from './components/Summary';
+import { loadPack } from './lib/content';
+import { buildQueue, SESSION_SIZES } from './lib/queue';
+import { loadAllProgress, requestPersistence } from './lib/storage';
+import type { Item, ItemProgress, Pack } from './lib/types';
+
+type Screen =
+  | { name: 'home' }
+  | { name: 'session'; queue: Item[] }
+  | { name: 'summary'; answered: number; mistakes: Mistake[] }
+  | { name: 'data' }
+  | { name: 'about' };
+
+export function App() {
+  const [pack, setPack] = useState<Pack | null>(null);
+  const [progress, setProgress] = useState<Map<string, ItemProgress>>(new Map());
+  const [error, setError] = useState<string | null>(null);
+  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+
+  useEffect(() => {
+    Promise.all([loadPack(), loadAllProgress()])
+      .then(([p, prog]) => {
+        setPack(p);
+        setProgress(prog);
+      })
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+    void requestPersistence();
+  }, []);
+
+  const updateOne = (p: ItemProgress) =>
+    setProgress((prev) => {
+      const next = new Map(prev);
+      next.set(p.itemId, p);
+      return next;
+    });
+
+  let body;
+  if (error) body = <p class="warn">{error}</p>;
+  else if (!pack) body = <p class="muted">Laen…</p>;
+  else if (screen.name === 'home')
+    body = (
+      <Home
+        pack={pack}
+        progress={progress}
+        onStart={(minutes, topic) => {
+          const queue = buildQueue(pack.items, progress, new Date(), SESSION_SIZES[minutes], topic);
+          if (queue.length > 0) setScreen({ name: 'session', queue });
+        }}
+        onData={() => setScreen({ name: 'data' })}
+        onAbout={() => setScreen({ name: 'about' })}
+      />
+    );
+  else if (screen.name === 'session')
+    body = (
+      <Session
+        initialQueue={screen.queue}
+        progress={progress}
+        onProgress={updateOne}
+        onFinish={({ answered, mistakes }) => setScreen({ name: 'summary', answered, mistakes })}
+      />
+    );
+  else if (screen.name === 'summary')
+    body = <Summary answered={screen.answered} mistakes={screen.mistakes} onHome={() => setScreen({ name: 'home' })} />;
+  else if (screen.name === 'data')
+    body = <DataPage onBack={() => setScreen({ name: 'home' })} onReplaced={setProgress} />;
+  else body = <About onBack={() => setScreen({ name: 'home' })} />;
+
+  return (
+    <div class="shell">
+      <header class="app-head">
+        <h1>
+          <button class="title-btn" onClick={() => setScreen({ name: 'home' })}>
+            Kordamine
+          </button>
+        </h1>
+        {pack?.placeholder && <span class="badge placeholder">PLACEHOLDER</span>}
+      </header>
+      <main>{body}</main>
+    </div>
+  );
+}
