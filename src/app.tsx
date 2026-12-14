@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { About } from './components/About';
 import { DataPage } from './components/DataPage';
 import { Home } from './components/Home';
-import { Session, type Mistake } from './components/Session';
+import { Session, type SessionResult } from './components/Session';
 import { Summary } from './components/Summary';
 import { loadPacks, loadSelectedPackId, saveSelectedPackId } from './lib/content';
 import { buildQueue, SESSION_SIZES } from './lib/queue';
@@ -13,7 +13,7 @@ import type { Item, ItemProgress, Pack } from './lib/types';
 type Screen =
   | { name: 'home' }
   | { name: 'session'; queue: Item[] }
-  | { name: 'summary'; answered: number; mistakes: Mistake[] }
+  | ({ name: 'summary' } & SessionResult)
   | { name: 'data' }
   | { name: 'about' };
 
@@ -35,6 +35,11 @@ export function App() {
     count('/', { title: 'Kordamine' });
     startCounter();
   }, []);
+
+  // Iga vaade algab ekraani ülaosast (muidu jääks avaleht pärast kokkuvõtet alla keritud).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen.name]);
 
   const updateOne = (p: ItemProgress) =>
     setProgress((prev) => {
@@ -79,11 +84,18 @@ export function App() {
         packTitle={pack?.title}
         progress={progress}
         onProgress={updateOne}
-        onFinish={({ answered, mistakes }) => setScreen({ name: 'summary', answered, mistakes })}
+        onFinish={(r) => setScreen({ name: 'summary', ...r })}
       />
     );
   else if (screen.name === 'summary')
-    body = <Summary answered={screen.answered} mistakes={screen.mistakes} onHome={() => setScreen({ name: 'home' })} />;
+    body = (
+      <Summary
+        total={screen.total}
+        firstTryCorrect={screen.firstTryCorrect}
+        mistakes={screen.mistakes}
+        onHome={() => setScreen({ name: 'home' })}
+      />
+    );
   else if (screen.name === 'data')
     body = <DataPage onBack={() => setScreen({ name: 'home' })} onReplaced={setProgress} />;
   else body = <About onBack={() => setScreen({ name: 'home' })} />;

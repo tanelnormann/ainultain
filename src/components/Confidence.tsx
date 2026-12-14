@@ -1,20 +1,25 @@
 import type { Confidence } from '../lib/types';
 
-/** Ohutuskriitilistel küsimustel küsitakse enne vastuse näitamist, kui kindel kasutaja on. */
-export function ConfidenceButtons({ disabled, onPick }: { disabled: boolean; onPick: (c: Confidence) => void }) {
+const CHOICES: { value: Confidence; label: string }[] = [
+  { value: 'sure', label: 'Kindel' },
+  { value: 'unsure', label: 'Pole kindel' },
+  { value: 'guess', label: 'Joppas' }
+];
+
+/**
+ * Ohutuskriitilistel küsimustel küsitakse pärast tagasisidet, kui kindel kasutaja oli.
+ * Valik salvestab vastuse ja viib edasi.
+ */
+export function ConfidenceButtons({ onPick }: { onPick: (c: Confidence) => void }) {
   return (
     <div class="confidence">
-      <p class="muted">Kui kindel oled?</p>
-      <div class="row">
-        <button disabled={disabled} onClick={() => onPick('sure')}>
-          Kindel
-        </button>
-        <button disabled={disabled} onClick={() => onPick('unsure')}>
-          Ebakindel
-        </button>
-        <button disabled={disabled} onClick={() => onPick('guess')}>
-          Arvasin
-        </button>
+      <p class="bar-label">Kui kindel olid?</p>
+      <div class="confidence-row">
+        {CHOICES.map((c) => (
+          <button key={c.value} class="primary" onClick={() => onPick(c.value)}>
+            {c.label}
+          </button>
+        ))}
       </div>
     </div>
   );

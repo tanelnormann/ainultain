@@ -1,20 +1,18 @@
-import type { Mistake } from './Session';
+import type { SessionResult } from './Session';
 
-interface Props {
-  answered: number;
-  mistakes: Mistake[];
+interface Props extends SessionResult {
   onHome: () => void;
 }
 
 /** Sessiooni lõpp: vigade ülevaade on tasuta ja hästi nähtav, ilma punktide ja karistuseta. */
-export function Summary({ answered, mistakes, onHome }: Props) {
+export function Summary({ total, firstTryCorrect, mistakes, onHome }: Props) {
   return (
     <section class="summary">
       <h2>Tehtud</h2>
-      <p>
-        Vastasid {answered} korda. Valesti läinud küsimused tulevad varsti uuesti ette, nii et sa ei pea neid ise
-        meeles pidama.
+      <p class="score">
+        {total} küsimust, {firstTryCorrect} neist õigesti esimesel korral.
       </p>
+      <p>Valesti läinud küsimused tulevad varsti uuesti ette, nii et sa ei pea neid ise meeles pidama.</p>
       {mistakes.length > 0 && (
         <>
           <h3>Vaata need veel kord üle</h3>

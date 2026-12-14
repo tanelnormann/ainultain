@@ -24,7 +24,7 @@ hajutatud kordamisel.
 - **Ohutuskriitiline sisu** (žgutt, MARCH jne) tuleb sagedamini ette: soovitud meenumismäär on 0,93,
   muul sisul 0,80.
 - **Kolm harjutusetüüpi:** mälukaart koos enesehindamisega, valikvastus (alati tagasisidega) ja järjestamine.
-- **Kindlusenupp** ("Kindel / Ebakindel / Arvasin") ohutuskriitilistel küsimustel. Kui olid kindel, aga
+- **Kindlusenupp** ("Kindel / Pole kindel / Joppas") ohutuskriitilistel küsimustel, küsitakse pärast tagasisidet. Kui olid kindel, aga
   eksisid, tuleb see küsimus järjekorras ettepoole.
 - **Valmisolek teemade kaupa** põhineb meenumise tõenäosusel, mitte punktidel. Äpp ütleb "teadmised värsked",
   mitte kunagi "oskus kinnitatud".

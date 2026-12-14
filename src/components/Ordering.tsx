@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { shuffleNotIdentity } from '../lib/shuffle';
 import type { Confidence, OrderingItem, Outcome } from '../lib/types';
+import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
 import { orderText } from '../lib/report';
@@ -16,24 +17,39 @@ interface Props {
 export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
   const pool = useMemo(() => shuffleNotIdentity(item.steps), [item]);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [done, setDone] = useState<{ correct: boolean; confidence?: Confidence } | null>(null);
+  const [done, setDone] = useState<{ correct: boolean } | null>(null);
+  const [confidentError, setConfidentError] = useState(false);
   const remaining = pool.filter((s) => !chosen.includes(s));
   const complete = chosen.length === item.steps.length;
 
-  const submit = (confidence?: Confidence) => {
+  const submit = () => {
     const correct = chosen.every((s, i) => s === item.steps[i]);
-    setDone({ correct, confidence });
-    onAnswer({ kind: 'checked', correct, confidence });
+    setDone({ correct });
+    // Ohutuskriitilisel küsimusel salvestatakse vastus alles pärast kindluse valikut.
+    if (!item.safetyCritical) onAnswer({ kind: 'checked', correct });
+  };
+
+  const pickConfidence = (confidence: Confidence) => {
+    if (!done) return;
+    onAnswer({ kind: 'checked', correct: done.correct, confidence });
+    if (!done.correct && confidence === 'sure') setConfidentError(true);
+    else onNext();
   };
 
   return (
     <div class="exercise">
       <ol class="chosen">
         {chosen.map((s, i) => {
-          const cls = done ? (s === item.steps[i] ? 'step correct' : 'step wrong') : 'step';
+          const ok = s === item.steps[i];
+          const cls = done ? (ok ? 'step correct' : 'step wrong') : 'step';
           return (
             <li key={s}>
               <button class={cls} disabled={!!done} onClick={() => setChosen(chosen.filter((c) => c !== s))}>
+                {done && (
+                  <span class="mark" aria-label={ok ? 'õiges kohas' : 'vales kohas'}>
+                    {ok ? '✓' : '✗'}
+                  </span>
+                )}
                 {s}
               </button>
             </li>
@@ -52,20 +68,19 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
           ))}
         </ul>
       )}
-      {!done &&
-        complete &&
-        (item.safetyCritical ? (
-          <ConfidenceButtons disabled={false} onPick={submit} />
-        ) : (
-          <button class="primary" onClick={() => submit()}>
-            Kontrolli
+      {!done && (
+        <ActionBar>
+          <button class="primary wide" disabled={!complete} onClick={submit}>
+            {complete ? 'Kontrolli' : `Vali veel ${remaining.length}`}
           </button>
-        ))}
+        </ActionBar>
+      )}
       {done && (
         <Feedback
           item={item}
           correct={done.correct}
-          confidentError={!done.correct && done.confidence === 'sure'}
+          confidentError={confidentError}
+          action={item.safetyCritical && !confidentError ? <ConfidenceButtons onPick={pickConfidence} /> : undefined}
           packTitle={packTitle}
           given={orderText(chosen)}
           onNext={onNext}

@@ -76,7 +76,8 @@ button.again { border-color: var(--bad); }
 .r-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
 .r-label { font-weight: 400; }
 .level-fresh .r-label { color: var(--ok); }
-.level-review .r-label { color: var(--bad); }
+.level-due .r-label { color: var(--bad); font-weight: 600; }
+.level-notStarted .r-label { color: var(--muted); }
 .bar { height: 6px; background: var(--line); border-radius: 3px; margin-top: 6px; overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); }
 .footer-nav { display: flex; gap: 20px; margin-top: 24px; flex-wrap: wrap; }
@@ -128,3 +129,29 @@ hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
 .area-chooser .area .sub { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
 .area-chooser .area.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 .area-chooser .area.selected .sub { color: inherit; opacity: 0.85; }
+
+/* Püsiv nupuriba ekraani alaservas (pöidla all). Sessiooni sisule jäetakse all ruumi, et miski selle taha ei jääks. */
+.session { padding-bottom: 170px; }
+.actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--bg); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgb(0 0 0 / 0.08); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+.actionbar-inner { max-width: 608px; margin: 0 auto; }
+button.wide { width: 100%; min-height: 52px; }
+.bar-label { margin: 0 0 6px; font-weight: 600; font-size: 0.95rem; }
+.confidence-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.confidence-row button { padding: 12px 6px; min-height: 52px; }
+.actionbar .grades button { min-height: 50px; }
+.feedback .link { margin-top: 4px; }
+
+/* Õige ja vale: märk + täisnähtavus, mitte ainult tuhm värv. */
+.mark { display: inline-block; font-weight: 700; margin-right: 8px; }
+.correct .mark { color: var(--ok); }
+.wrong .mark { color: var(--bad); }
+button.correct:disabled, button.wrong:disabled { opacity: 1; color: var(--fg); border-width: 2px; }
+button.option:disabled:not(.correct):not(.wrong) { opacity: 0.45; }
+
+/* Edenemisriba sessioonis */
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress > div { height: 100%; background: var(--accent); transition: width 0.2s; }
+@media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
+.badge.repeat { background: var(--warn-bg); color: var(--fg); }
+.score { font-size: 1.15rem; font-weight: 600; }
+.bar-warn { margin: 0 0 8px; font-size: 0.95rem; }

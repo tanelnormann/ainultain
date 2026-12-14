@@ -2,7 +2,13 @@ import { State } from 'ts-fsrs';
 import { currentProgress, isDue, recallProbability } from './scheduler';
 import type { Item, ItemProgress } from './types';
 
-export type ReadinessLevel = 'fresh' | 'review' | 'notStarted';
+/**
+ * - notStarted: ühtegi küsimust pole nähtud
+ * - due: vähemalt ühe küsimuse kordamise aeg on käes
+ * - learning: nähtud, aga pole veel kinnistunud ja kordamise aeg pole käes (tavaline seis pärast esimest korda)
+ * - fresh: kõik nähtud, kinnistunud ja värskelt meeles
+ */
+export type ReadinessLevel = 'fresh' | 'learning' | 'due' | 'notStarted';
 
 export interface TopicReadiness {
   topic: string;
@@ -50,8 +56,9 @@ export function topicReadiness(items: Item[], stored: Map<string, ItemProgress>,
     const recall = list.length ? sum / list.length : 0;
     let level: ReadinessLevel;
     if (seen === 0) level = 'notStarted';
-    else if (seen === list.length && due === 0 && learning === 0 && recall >= FRESH_THRESHOLD) level = 'fresh';
-    else level = 'review';
+    else if (due > 0) level = 'due';
+    else if (seen === list.length && learning === 0 && recall >= FRESH_THRESHOLD) level = 'fresh';
+    else level = 'learning';
     result.push({ topic, total: list.length, seen, due, recall, level });
   }
   return result;
@@ -59,6 +66,7 @@ export function topicReadiness(items: Item[], stored: Map<string, ItemProgress>,
 
 export const LEVEL_LABEL: Record<ReadinessLevel, string> = {
   fresh: 'Teadmised värsked',
-  review: 'Vajab kordamist',
+  learning: 'Õpid',
+  due: 'Aeg korrata',
   notStarted: 'Alustamata'
 };

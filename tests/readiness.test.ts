@@ -29,20 +29,20 @@ describe('topicReadiness', () => {
       second.set(item.id, p2);
       if (p1.card.due > last) last = p1.card.due;
     }
-    expect(topicReadiness([a, b], first, new Date(T0.getTime() + 60 * 1000))[0].level).toBe('review');
+    expect(topicReadiness([a, b], first, new Date(T0.getTime() + 60 * 1000))[0].level).toBe('learning');
     const r = topicReadiness([a, b], second, new Date(last.getTime() + 60 * 1000))[0];
     expect(r.level).toBe('fresh');
     expect(r.seen).toBe(2);
   });
 
-  it('vajab kordamist, kui pool on nägemata või aeg on läinud', () => {
+  it('pool nägemata on "õpid", kordamise aja saabudes "aeg korrata"', () => {
     const p = review(a, newProgress(a, T0), { kind: 'checked', correct: true }, T0, { deterministic: true }).progress;
     const stored = new Map([['a', p]]);
     const half = topicReadiness([a, b], stored, new Date(T0.getTime() + 60 * 1000))[0];
-    expect(half.level).toBe('review');
+    expect(half.level).toBe('learning');
     expect(half.recall).toBeLessThan(0.6);
     const old = topicReadiness([a], stored, new Date(T0.getTime() + 90 * DAY))[0];
-    expect(old.level).toBe('review');
+    expect(old.level).toBe('due');
     expect(old.due).toBe(1);
   });
 });

@@ -1,35 +1,36 @@
 import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { ERROR_REPORT_CONTACT } from '../config';
 import { buildReportMailto } from '../lib/report';
 import type { Item } from '../lib/types';
+import { ActionBar } from './ActionBar';
 
 interface Props {
   item: Item;
   correct: boolean | null;
   /** Õige vastus tekstina (järjestuse puhul näidatakse eraldi). */
   answer?: string;
-  children?: preact.ComponentChildren;
+  children?: ComponentChildren;
   confidentError?: boolean;
   /** Teemapaki nimi veateate jaoks. */
   packTitle?: string;
   /** Kasutaja vastus tekstina veateate jaoks (valikvastus, järjestus). */
   given?: string;
   onNext: () => void;
+  /** Nupuriba sisu „Edasi“ asemel (mälukaardil hindenupud). */
+  action?: ComponentChildren;
 }
 
 /** Pärast iga vastust: õige vastus + üks lause selgitust. Kunagi ei pea uuesti vastama. */
-export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, onNext }: Props) {
+export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, onNext, action }: Props) {
   const [reporting, setReporting] = useState(false);
   const mailto = buildReportMailto({ contact: ERROR_REPORT_CONTACT, item, packTitle, correct, given });
   return (
     <div class="feedback" role="status">
       {correct !== null && (
-        <p class={correct ? 'verdict ok' : 'verdict bad'}>{correct ? 'Õige' : 'Vale'}</p>
-      )}
-      {confidentError && (
-        <p class="warn">
-          Olid kindel, aga vastus oli vale. Just sellised kohad on kõige ohtlikumad, seepärast tuleb see küsimus
-          varsti uuesti.
+        <p class={correct ? 'verdict ok' : 'verdict bad'}>
+          <span aria-hidden="true">{correct ? '✓ ' : '✗ '}</span>
+          {correct ? 'Õige' : 'Vale'}
         </p>
       )}
       {answer !== undefined && (
@@ -48,20 +49,15 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
         <span class="label">Allikas:</span> {item.source}
         {item.reviewPending && ' (ootab meditsiinilist ülevaatust)'}
       </p>
-      <div class="row">
-        <button class="primary" onClick={onNext} autoFocus>
-          Edasi
+      {mailto ? (
+        <a class="link" href={mailto} onClick={() => setReporting(true)}>
+          Teata veast
+        </a>
+      ) : (
+        <button class="link" onClick={() => setReporting(!reporting)}>
+          Teata veast
         </button>
-        {mailto ? (
-          <a class="link" href={mailto} onClick={() => setReporting(true)}>
-            Teata veast
-          </a>
-        ) : (
-          <button class="link" onClick={() => setReporting(!reporting)}>
-            Teata veast
-          </button>
-        )}
-      </div>
+      )}
       {reporting && (
         <div class="report">
           {mailto ? (
@@ -80,6 +76,19 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
           <p class="muted">Äpp ise midagi ei saada. Kiri läheb sinu enda e-postist.</p>
         </div>
       )}
+      <ActionBar>
+        {confidentError && (
+          <p class="warn bar-warn">
+            Olid kindel, aga vastus oli vale. Just sellised kohad on kõige ohtlikumad, seepärast tuleb see küsimus
+            varsti uuesti.
+          </p>
+        )}
+        {action ?? (
+          <button class="primary wide" onClick={onNext} autoFocus>
+            Edasi
+          </button>
+        )}
+      </ActionBar>
     </div>
   );
 }
