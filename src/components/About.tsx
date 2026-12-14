@@ -6,6 +6,9 @@ export function About({ onBack, onIntro }: { onBack: () => void; onIntro: () => 
         Kordamisäpp, mis küsib asju just siis, kui need hakkavad ununema. Iga vastuse järel näed õiget vastust ja
         lühikest selgitust. Valesti läinud küsimused tulevad hiljem uuesti.
       </p>
+      <p>
+        <strong>See ei ole Kaitseliidu ametlik äpp.</strong>
+      </p>
       <button onClick={onIntro}>Näita sissejuhatust uuesti</button>
       <h3>Mida äpp ei tee</h3>
       <ul>
