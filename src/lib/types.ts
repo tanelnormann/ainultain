@@ -32,6 +32,8 @@ export interface McqItem extends BaseItem {
   type: 'mcq';
   answer: string;
   distractors: string[];
+  /** Vale variandi tekst -> lühike põhjendus, miks see on vale (tabelis valede_selgitused). */
+  whyWrong?: Record<string, string>;
 }
 
 export interface OrderingItem extends BaseItem {

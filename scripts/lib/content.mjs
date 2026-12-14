@@ -11,6 +11,7 @@ export const COLUMNS = [
   'kysimus',
   'vastus',
   'valed_variandid',
+  'valede_selgitused',
   'sammud',
   'selgitus',
   'valjas_harjutada',
@@ -19,6 +20,13 @@ export const COLUMNS = [
   'ylevaataja',
   'yle_vaadata_hiljemalt'
 ];
+
+/**
+ * Veerud, mis võivad tabelist puududa (vanemad tabelid ilma nendeta töötavad edasi).
+ * valede_selgitused: iga vale variandi kohta lühike põhjendus, miks see on vale. Samas järjekorras
+ * nagu valed_variandid ja samuti eraldajaga |. Äpp näitab seda nupu „Miks see vale on?“ taga.
+ */
+export const OPTIONAL_COLUMNS = ['valede_selgitused'];
 
 /**
  * Kui veerus "ylevaataja" on "OOTAB ÜLEVAATUST" (või muu "ootab ..." tekst), pole küsimust veel
@@ -167,7 +175,7 @@ export function convertCsv(csvText, opts = {}) {
   }
 
   const header = rows[0].map((h) => h.trim().toLowerCase());
-  const missingCols = COLUMNS.filter((c) => !header.includes(c));
+  const missingCols = COLUMNS.filter((c) => !OPTIONAL_COLUMNS.includes(c) && !header.includes(c));
   if (missingCols.length > 0) {
     return { items, errors: [`Tabelist puuduvad veerud: ${missingCols.join(', ')}`], warnings };
   }
@@ -247,11 +255,33 @@ export function convertCsv(csvText, opts = {}) {
       if (distractors.includes(r.vastus)) rowErrors.push(`${where}: õige vastus on ka valede variantide hulgas.`);
       item.answer = r.vastus;
       item.distractors = distractors;
+      const notes = (r.valede_selgitused ?? '').split('|').map((x) => x.trim());
+      if (r.valede_selgitused) {
+        if (notes.length !== distractors.length) {
+          rowErrors.push(
+            `${where}: valede_selgitused: ${notes.length} selgitust, aga ${distractors.length} valet varianti. ` +
+              'Iga vale variandi kohta peab olema üks selgitus samas järjekorras (eraldajaks |).'
+          );
+        } else if (notes.some((n) => n === '')) {
+          rowErrors.push(`${where}: valede_selgitused: mõni selgitus on tühi.`);
+        } else {
+          /** @type {Record<string, string>} */
+          const whyWrong = {};
+          distractors.forEach((d, i) => {
+            whyWrong[d] = notes[i];
+          });
+          item.whyWrong = whyWrong;
+        }
+      }
     } else if (type === 'ordering') {
       const steps = splitList(r.sammud ?? '');
       if (steps.length < 3) rowErrors.push(`${where}: järjestusülesandel peab olema vähemalt 3 sammu (eraldajaks |).`);
       if (new Set(steps).size !== steps.length) rowErrors.push(`${where}: järjestuse sammud peavad olema erinevad.`);
       item.steps = steps;
+    }
+
+    if (type && type !== 'mcq' && r.valede_selgitused) {
+      rowErrors.push(`${where}: valede_selgitused sobib ainult valikküsimusele (tyyp "valik").`);
     }
 
     if (!placeholderPack && /PLACEHOLDER/i.test(Object.values(r).join(' '))) {

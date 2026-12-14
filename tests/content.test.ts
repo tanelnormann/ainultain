@@ -79,6 +79,32 @@ describe('convertCsv', () => {
     expect(buildPack({ id: 'p', title: 'P' }, [items[1]]).reviewPending).toBe(false);
   });
 
+  it('valede_selgitused: iga vale variandi kohta üks selgitus samas järjekorras', () => {
+    const H = HEADER.replace('valed_variandid;', 'valed_variandid;valede_selgitused;');
+    const r = (notes: string, o: Record<string, string> = {}) => {
+      const c = row(o).split(';');
+      c.splice(8, 0, notes);
+      return c.join(';');
+    };
+    const ok = convertCsv([H, r('miks v1|miks v2')].join('\n'), { today: '2026-01-01' });
+    expect(ok.errors).toEqual([]);
+    expect(ok.items[0].whyWrong).toEqual({ v1: 'miks v1', v2: 'miks v2' });
+
+    const none = convertCsv([H, r('')].join('\n'), { today: '2026-01-01' });
+    expect(none.errors).toEqual([]);
+    expect(none.items[0].whyWrong).toBeUndefined();
+
+    expect(convertCsv([H, r('ainult üks')].join('\n'), { today: '2026-01-01' }).errors.join()).toMatch(/1 selgitust, aga 2/);
+    expect(convertCsv([H, r('miks v1|')].join('\n'), { today: '2026-01-01' }).errors.join()).toMatch(/tühi/);
+    expect(
+      convertCsv([H, r('x|y', { tyyp: 'kaart', vastus: 'V', valed_variandid: '' })].join('\n'), { today: '2026-01-01' }).errors.join()
+    ).toMatch(/ainult valikküsimusele/);
+  });
+
+  it('vana tabel ilma valede_selgitused veeruta töötab edasi', () => {
+    expect(convertCsv(csv(row({})), { today: '2026-01-01' }).errors).toEqual([]);
+  });
+
   it('TCCC pakk (content/tccc.csv) läbib kontrolli ja on märgitud ülevaatust ootavaks', () => {
     const meta = JSON.parse(readFileSync('content/tccc.meta.json', 'utf8'));
     const { items, errors } = convertCsv(readFileSync('content/tccc.csv', 'utf8'), { placeholderPack: meta.placeholder });
@@ -89,6 +115,8 @@ describe('convertCsv', () => {
     // Kõik kolm harjutusetüüpi on kasutusel ja ohutuskriitilisi küsimusi on.
     expect(new Set(items.map((i) => i.type))).toEqual(new Set(['flashcard', 'mcq', 'ordering']));
     expect(items.some((i) => i.safetyCritical)).toBe(true);
+    // Iga valikküsimuse iga vale variandi kohta on „Miks?“ selgitus.
+    for (const i of items) if (i.type === 'mcq') expect(Object.keys(i.whyWrong ?? {})).toEqual(i.distractors);
     for (const item of items) {
       // Iga küsimus viitab allikale. Kuni meditsiiniline ülevaatus on tegemata, peab see olema näha.
       expect(item.source.length).toBeGreaterThan(10);
@@ -111,6 +139,7 @@ describe('convertCsv', () => {
     expect(items.every((i) => i.id.startsWith('rs-'))).toBe(true);
     expect(items.some((i) => i.reviewPending)).toBe(false);
     for (const item of items) expect(item.source.length).toBeGreaterThan(10);
+    for (const i of items) if (i.type === 'mcq') expect(Object.keys(i.whyWrong ?? {})).toEqual(i.distractors);
     // Ülevaataja otsus: "korda" palve on ÜTLE UUESTI, KORDA on vale vastus.
     const sayAgain = items.find((i) => i.id === 'rs-kor-ytle-uuesti');
     expect(sayAgain && 'answer' in sayAgain && sayAgain.answer).toMatch(/^ÜTLE UUESTI/);

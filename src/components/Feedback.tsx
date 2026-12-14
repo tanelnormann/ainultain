@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { ERROR_REPORT_CONTACT } from '../config';
 import { buildReportMailto } from '../lib/report';
@@ -16,14 +16,22 @@ interface Props {
   packTitle?: string;
   /** Kasutaja vastus tekstina veateate jaoks (valikvastus, järjestus). */
   given?: string;
+  /** Miks kasutaja valitud vale variant on vale (valikvastus, tabelis valede_selgitused). */
+  whyWrong?: string;
   onNext: () => void;
   /** Nupuriba sisu „Edasi“ asemel (mälukaardil hindenupud). */
   action?: ComponentChildren;
 }
 
 /** Pärast iga vastust: õige vastus + üks lause selgitust. Kunagi ei pea uuesti vastama. */
-export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, onNext, action }: Props) {
+export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, whyWrong, onNext, action }: Props) {
   const [reporting, setReporting] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
+  const whyRef = useRef<HTMLDivElement>(null);
+  // Avatud selgitus võib jääda ekraani alla nupuriba taha, seepärast keritakse see nähtavale.
+  useEffect(() => {
+    if (showWhy) whyRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }, [showWhy]);
   const mailto = buildReportMailto({ contact: ERROR_REPORT_CONTACT, item, packTitle, correct, given });
   return (
     <div class="feedback" role="status">
@@ -37,6 +45,19 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
         <p class="answer">
           <span class="label">Õige vastus:</span> {answer}
         </p>
+      )}
+      {correct === false && whyWrong && (
+        <div class="why">
+          <button class="why-btn" aria-expanded={showWhy} onClick={() => setShowWhy(!showWhy)}>
+            {showWhy ? 'Peida selgitus' : 'Miks minu vastus on vale?'}
+          </button>
+          {showWhy && (
+            <div class="why-text" ref={whyRef}>
+              <p>{whyWrong}</p>
+              {item.reviewPending && <p class="muted small">Ootab meditsiinilist ülevaatust.</p>}
+            </div>
+          )}
+        </div>
       )}
       {children}
       <p class="explanation">{item.explanation}</p>

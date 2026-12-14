@@ -104,6 +104,7 @@ Sisu kirjutatakse tabelisse, mitte koodi. Programmeerimist pole vaja.
 | `kysimus` | Küsimus |
 | `vastus` | Kaardi vastus või valikküsimuse õige variant |
 | `valed_variandid` | Ainult valikküsimusel: vähemalt 2 valet varianti, eraldajaks `\|` |
+| `valede_selgitused` | Ainult valikküsimusel, võib olla tühi: iga vale variandi kohta üks lühike põhjendus, miks see on vale, samas järjekorras ja eraldajaks `\|`. Äpp näitab seda vale vastuse järel nupu „Miks minu vastus on vale?“ taga. |
 | `sammud` | Ainult järjestusel: vähemalt 3 sammu **õiges järjekorras**, eraldajaks `\|`. Äpp segab need ise. |
 | `selgitus` | Üks lause, miks vastus on selline. Näidatakse pärast igat vastust. |
 | `valjas_harjutada` | Valikuline: mida tuleb harjutada praktiliselt, juhendajaga |
