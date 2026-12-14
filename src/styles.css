@@ -65,16 +65,7 @@ button.again { border-color: var(--bad); }
 .badge.placeholder { background: var(--warn-bg); color: inherit; border: 1px dashed #b58b00; }
 
 .today { font-size: 1.05rem; }
-.topic-select { display: block; margin: 12px 0; }
-.topic-select select { font: inherit; padding: 8px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--fg); }
-.start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.start .sub { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.85; }
 
-.readiness { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-.readiness li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; }
-.readiness p { margin: 4px 0 0; }
-.r-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-.r-label { font-weight: 400; }
 .level-fresh .r-label { color: var(--ok); }
 .level-due .r-label { color: var(--bad); font-weight: 600; }
 .level-notStarted .r-label { color: var(--muted); }
@@ -155,3 +146,52 @@ button.option:disabled:not(.correct):not(.wrong) { opacity: 0.45; }
 .badge.repeat { background: var(--warn-bg); color: var(--fg); }
 .score { font-size: 1.15rem; font-weight: 600; }
 .bar-warn { margin: 0 0 8px; font-size: 0.95rem; }
+
+/* Avaleht: üks peamine alustamisnupp, teised pikkused väiksemalt */
+.start-main { width: 100%; min-height: 64px; font-size: 1.15rem; margin-top: 4px; }
+.start-main .sub { display: block; font-weight: 400; font-size: 0.85rem; opacity: 0.85; }
+.start-other { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+button.chip { min-height: 44px; padding: 8px 14px; border-radius: 99px; text-align: center; }
+.review-note { background: var(--warn-bg); border: 1px dashed #b58b00; border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; }
+.review-note summary { cursor: pointer; list-style: none; }
+.review-note summary::-webkit-details-marker { display: none; }
+.review-note .more { color: var(--accent); text-decoration: underline; white-space: nowrap; }
+.review-note[open] .more { display: none; }
+.review-note p { margin: 8px 0 0; }
+
+/* Teemad: üks rida teema kohta, puudutus alustab selle teema kordamist */
+.topics-hint { margin: -4px 0 8px; }
+.topics { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.topic-row { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 10px 12px; min-height: 52px; }
+.topic-row .t-name { font-weight: 600; }
+.topic-row .t-count { font-size: 0.85rem; }
+.topic-row .r-label { font-size: 0.85rem; min-width: 6.5em; text-align: right; }
+.topic-row .bar { grid-column: 1 / -1; display: block; height: 4px; margin: 0; }
+.topic-row .bar > span { display: block; height: 100%; background: var(--accent); }
+.topic-row:disabled { opacity: 0.7; }
+
+/* Järjestamine: juhis, valimata sammud eraldi kastis */
+.instruction { margin: 0; font-size: 0.95rem; }
+.chosen li.placeholder-step { border: 2px dashed var(--line); border-radius: var(--radius); padding: 10px 12px; font-style: normal; }
+.chosen li.placeholder-step::before { content: none; }
+.pool { border: 2px dashed var(--line); border-radius: var(--radius); padding: 8px; background: var(--bg); }
+.pool button { background: var(--card); border-style: dashed; }
+.partial { font-weight: 600; margin: 0 0 6px; }
+
+/* Kokkuvõte */
+.summary { padding-bottom: 110px; }
+.next { margin-top: -4px; }
+.two-buttons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.two-buttons button { min-height: 52px; text-align: center; }
+
+/* Sissejuhatus */
+.intro { padding-bottom: 110px; }
+.intro-head { display: flex; justify-content: space-between; align-items: center; }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); }
+.intro-body h2 { font-size: 1.5rem; margin: 16px 0 12px; }
+.intro-body p { margin: 0 0 10px; }
+.grade-list { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+.grade-list dt { font-weight: 600; }
+.grade-list dd { margin: 0; color: var(--muted); }

@@ -1,4 +1,3 @@
-import { useState } from 'preact/hooks';
 import { queueStats, SESSION_SIZES } from '../lib/queue';
 import { LEVEL_LABEL, topicReadiness } from '../lib/readiness';
 import type { ItemProgress, Pack } from '../lib/types';
@@ -19,8 +18,6 @@ const GENERIC_REVIEW_NOTICE =
   'Ootab ülevaatust. Küsimusi pole veel asjatundja kontrollinud. Kui midagi erineb sellest, mida instruktor õpetab, kehtib instruktori õpetus.';
 
 export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onAbout }: Props) {
-  const [topic, setTopic] = useState<string | undefined>(undefined);
-
   const chooser = (
     <div class="area-chooser" role="group" aria-label="Valdkond">
       {packs.map((p) => (
@@ -62,6 +59,7 @@ export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onA
   const stats = queueStats(pack.items, progress, now);
   const readiness = topicReadiness(pack.items, progress, now);
   const [reviewHead, ...reviewRest] = (pack.reviewNotice ?? GENERIC_REVIEW_NOTICE).split('. ');
+  const canStart = stats.due + stats.fresh > 0;
 
   return (
     <section class="home">
@@ -74,51 +72,54 @@ export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onA
         </div>
       )}
       {!pack.placeholder && pack.reviewPending && (
-        <div class="placeholder-banner" role="alert">
-          <strong>{reviewHead}.</strong> {reviewRest.join('. ')}
-        </div>
+        <details class="review-note">
+          <summary>
+            <strong>{reviewHead}.</strong> <span class="more">Loe lähemalt</span>
+          </summary>
+          <p>{reviewRest.join('. ')}</p>
+        </details>
       )}
       <h2>{pack.title}</h2>
       <p class="today">{todayText(stats, now)}</p>
 
-      <label class="topic-select">
-        Alateema:{' '}
-        <select value={topic ?? ''} onChange={(e) => setTopic((e.target as HTMLSelectElement).value || undefined)}>
-          <option value="">Kõik teemad</option>
-          {readiness.map((r) => (
-            <option key={r.topic} value={r.topic}>
-              {r.topic}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div class="start">
-        {([2, 5, 10] as const).map((m) => (
-          <button key={m} class="primary" disabled={stats.due + stats.fresh === 0} onClick={() => onStart(m, topic)}>
-            {m} min
-            <span class="sub">~{SESSION_SIZES[m]} küsimust</span>
+      <button class="primary start-main" disabled={!canStart} onClick={() => onStart(5)}>
+        Alusta
+        <span class="sub">5 min, ~{SESSION_SIZES[5]} küsimust</span>
+      </button>
+      <div class="start-other">
+        <span class="muted small">Või:</span>
+        {([2, 10] as const).map((m) => (
+          <button key={m} class="chip" disabled={!canStart} onClick={() => onStart(m)}>
+            {m} min (~{SESSION_SIZES[m]})
           </button>
         ))}
       </div>
 
-      <h3>Valmisolek teemade kaupa</h3>
-      <ul class="readiness">
-        {readiness.map((r) => (
-          <li key={r.topic} class={`level-${r.level}`}>
-            <div class="r-head">
-              <span>{r.topic}</span>
-              <span class="r-label">{LEVEL_LABEL[r.level]}</span>
-            </div>
-            <div class="bar" aria-hidden="true">
-              <div style={{ width: `${Math.round((r.seen / r.total) * 100)}%` }} />
-            </div>
-            <p class="muted small">
-              Nähtud {r.seen}/{r.total}
-              {r.due > 0 && `, neist ${r.due} vaja korrata`}
-            </p>
-          </li>
-        ))}
+      <h3>Teemad</h3>
+      <p class="muted small topics-hint">Puuduta teemat, et korrata ainult seda (5 min).</p>
+      <ul class="topics">
+        {readiness.map((r) => {
+          const startable = r.due > 0 || r.seen < r.total;
+          return (
+            <li key={r.topic}>
+              <button
+                class={`topic-row level-${r.level}`}
+                disabled={!startable}
+                onClick={() => onStart(5, r.topic)}
+                aria-label={`${r.topic}: ${LEVEL_LABEL[r.level]}, nähtud ${r.seen} ${r.total}-st`}
+              >
+                <span class="t-name">{r.topic}</span>
+                <span class="t-count muted">
+                  {r.seen}/{r.total}
+                </span>
+                <span class="r-label">{LEVEL_LABEL[r.level]}</span>
+                <span class="bar" aria-hidden="true">
+                  <span style={{ width: `${Math.round((r.seen / r.total) * 100)}%` }} />
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
       <p class="muted small">Näitab ainult teadmiste värskust, mitte käelist oskust.</p>
 

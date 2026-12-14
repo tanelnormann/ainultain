@@ -1,17 +1,25 @@
+import type { QueueStats } from '../lib/queue';
+import { whenText } from '../lib/when';
+import { ActionBar } from './ActionBar';
 import type { SessionResult } from './Session';
 
 interface Props extends SessionResult {
+  /** Valitud paki seis pärast kordamist (null, kui pakki pole). */
+  stats: QueueStats | null;
+  onMore: () => void;
   onHome: () => void;
 }
 
 /** Sessiooni lõpp: vigade ülevaade on tasuta ja hästi nähtav, ilma punktide ja karistuseta. */
-export function Summary({ total, firstTryCorrect, mistakes, onHome }: Props) {
+export function Summary({ total, firstTryCorrect, mistakes, stats, onMore, onHome }: Props) {
+  const canMore = !!stats && stats.due + stats.fresh > 0;
   return (
     <section class="summary">
       <h2>Tehtud</h2>
       <p class="score">
-        {total} küsimust, {firstTryCorrect} neist õigesti esimesel korral.
+        {firstTryCorrect} / {total} õigesti esimesel korral.
       </p>
+      {stats && <p class="next">{nextText(stats)}</p>}
       <p>Valesti läinud küsimused tulevad varsti uuesti ette, nii et sa ei pea neid ise meeles pidama.</p>
       {mistakes.length > 0 && (
         <>
@@ -37,9 +45,24 @@ export function Summary({ total, firstTryCorrect, mistakes, onHome }: Props) {
           </ul>
         </>
       )}
-      <button class="primary" onClick={onHome}>
-        Avalehele
-      </button>
+      <ActionBar>
+        <div class="two-buttons">
+          {canMore && (
+            <button class="primary" onClick={onMore}>
+              Veel 5 min
+            </button>
+          )}
+          <button class={canMore ? '' : 'primary'} onClick={onHome}>
+            Valmis
+          </button>
+        </div>
+      </ActionBar>
     </section>
   );
+}
+
+function nextText(stats: QueueStats): string {
+  if (stats.due > 0) return `Kordamist ootab veel ${stats.due} küsimust.`;
+  if (stats.nextDue) return `Järgmine kordamine ${whenText(stats.nextDue, new Date())}.`;
+  return stats.fresh > 0 ? `Uusi küsimusi on veel ${stats.fresh}.` : 'Kõik on korratud.';
 }

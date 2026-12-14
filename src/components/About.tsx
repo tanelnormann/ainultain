@@ -1,4 +1,4 @@
-export function About({ onBack }: { onBack: () => void }) {
+export function About({ onBack, onIntro }: { onBack: () => void; onIntro: () => void }) {
   return (
     <section class="about">
       <h2>Mis see äpp on?</h2>
@@ -6,6 +6,7 @@ export function About({ onBack }: { onBack: () => void }) {
         Kordamisäpp, mis küsib asju just siis, kui need hakkavad ununema. Iga vastuse järel näed õiget vastust ja
         lühikest selgitust. Valesti läinud küsimused tulevad hiljem uuesti.
       </p>
+      <button onClick={onIntro}>Näita sissejuhatust uuesti</button>
       <h3>Mida äpp ei tee</h3>
       <ul>
         <li>Äpp ei õpeta käelisi oskusi. Žguti pealepanekut saab õppida ainult praktiliselt, juhendajaga.</li>

@@ -28,7 +28,8 @@ hajutatud kordamisel.
   eksisid, tuleb see küsimus järjekorras ettepoole.
 - **Valmisolek teemade kaupa** põhineb meenumise tõenäosusel, mitte punktidel. Äpp ütleb "teadmised värsked",
   mitte kunagi "oskus kinnitatud".
-- **Sessiooni pikkus** 2, 5 või 10 minutit. Sessiooni võib igal hetkel katkestada, iga vastus salvestub kohe.
+- **Sessiooni pikkus** vaikimisi 5 minutit (ka 2 või 10). Teema puudutus avalehel kordab ainult seda teemat. Sessiooni võib igal hetkel katkestada, iga vastus salvestub kohe.
+- **Sissejuhatus** (3 ekraani) esimesel avamisel; uuesti avatav lehelt "Mis see äpp on?".
 - **Vigade ülevaade** sessiooni lõpus, tasuta ja ilma karistuseta.
 - **Varukoopia faili** ja taastamine failist.
 
