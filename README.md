@@ -98,12 +98,12 @@ Sisu kirjutatakse tabelisse, mitte koodi. Programmeerimist pole vaja.
 |---|---|
 | `id` | Püsiv tähis, nt `tccc-zgutt-aeg`. Ainult väiketähed a–z, numbrid ja `-`. **Ära muuda hiljem.** |
 | `versioon` | Algab 1-st. Tõsta ainult siis, kui **õige vastus muutub**: siis alustavad kõik selle küsimuse kordamist otsast. Kirjavea parandus versiooni ei tõsta. |
-| `tyyp` | `kaart` (mälukaart), `valik` (valikvastus) või `jarjestus` (järjestamine) |
+| `tyyp` | `kaart` (mälukaart), `valik` (valikvastus), `jarjestus` (järjestamine) või `vaba` (kasutaja kirjutab vastuse ise) |
 | `teema` | Nt `MARCH`, `Verejooks`. Valmisolekut näidatakse teemade kaupa. |
 | `ohutuskriitiline` | `jah` või `ei`. "Jah" tähendab sagedasemat kordamist ja kindlusenuppu. |
 | `kysimus` | Küsimus |
-| `vastus` | Kaardi vastus või valikküsimuse õige variant |
-| `valed_variandid` | Ainult valikküsimusel: vähemalt 2 valet varianti, eraldajaks `\|` |
+| `vastus` | Kaardi vastus, valikküsimuse õige variant või vaba vastuse näidisvastus |
+| `valed_variandid` | Valikküsimusel: vähemalt 2 valet varianti, eraldajaks `\|`. Vabal vastusel: sõnad, mis teevad vastuse alati valeks (nt `KORDA`), võib jääda tühjaks. |
 | `sammud` | Ainult järjestusel: vähemalt 3 sammu **õiges järjekorras**, eraldajaks `\|`. Äpp segab need ise. |
 | `selgitus` | Üks lause, miks vastus on selline. Näidatakse pärast igat vastust. |
 | `valjas_harjutada` | Valikuline: mida tuleb harjutada praktiliselt, juhendajaga |
@@ -111,6 +111,7 @@ Sisu kirjutatakse tabelisse, mitte koodi. Programmeerimist pole vaja.
 | `autor` | Kes küsimuse kirjutas |
 | `ylevaataja` | Kes selle üle vaatas. **Peab olema autorist erinev inimene.** Meditsiinisisu puhul meditsiinitaustaga. Kuni ülevaatus on tegemata, on siin `OOTAB ÜLEVAATUST` ja äpp näitab hoiatust. |
 | `yle_vaadata_hiljemalt` | Kuupäev kujul `AAAA-KK-PP`. Pärast seda annab kontroll hoiatuse. |
+| `votmesonad` | Ainult vabal vastusel (viimane veerg, vanemates tabelites võib puududa): osad, mis peavad vastuses olema **selles järjekorras**, eraldajaks `\|`. Mitu lubatud kuju ühe osa jaoks eralda `/`-ga, nt `HÄÄLDAN \| JULIETT/JULIET \| ÕNNE`. Osade vahel võib vastuses olla muid sõnu. Suuri ja väikeseid tähti, kirjavahemärke ja täpitähti ei arvestata, numbrid võib kirjutada numbritena, pikemates sõnades lubatakse trükiviga. Kui kõik osad on olemas, on vastus õige; muidu näeb kasutaja, mis puudu jäi, ja hindab end ise. Test kontrollib, et näidisvastus läbib oma võtmesõnad. |
 
 Paki nimi ja kirjeldus on failis `content/tccc.meta.json`. Kui sisu on päris (mitte näidis), pane sinna
 `"placeholder": false`. Siis keelab kontroll sõna PLACEHOLDER tabelis, et näidisküsimused kogemata päris

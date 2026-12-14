@@ -44,6 +44,29 @@ describe('convertCsv', () => {
     expect(errors.join('\n')).toMatch(/"allikas" on tühi/);
   });
 
+  it('vaba vastus: näidisvastus, võtmeosad ja keelatud sõnad', () => {
+    const h = `${HEADER};votmesonad`;
+    const r = (o: Record<string, string>) => `${row({ tyyp: 'vaba', valed_variandid: 'KORDA', ...o })};${o.votmesonad ?? ''}`;
+    const { items, errors } = convertCsv(
+      [h, r({ vastus: 'A SIIN B, KUULDEL', votmesonad: 'A | B/BEE | KUULDEL' })].join('\n'),
+      { today: '2026-01-01' }
+    );
+    expect(errors).toEqual([]);
+    expect(items[0]).toMatchObject({
+      type: 'freetext',
+      answer: 'A SIIN B, KUULDEL',
+      keyParts: [['A'], ['B', 'BEE'], ['KUULDEL']],
+      forbidden: ['KORDA']
+    });
+    const bad = convertCsv([h, r({ vastus: '', votmesonad: '' })].join('\n'), { today: '2026-01-01' });
+    expect(bad.errors.join()).toMatch(/näidisvastus/);
+    expect(bad.errors.join()).toMatch(/votmesonad/);
+  });
+
+  it('veerg votmesonad võib vanemast tabelist puududa', () => {
+    expect(convertCsv(csv(row({})), { today: '2026-01-01' }).errors).toEqual([]);
+  });
+
   it('järjestusel peab olema vähemalt 3 sammu', () => {
     const { errors } = convertCsv(csv(row({ tyyp: 'jarjestus', sammud: 'a|b' })), { today: '2026-01-01' });
     expect(errors.join()).toMatch(/vähemalt 3 sammu/);
@@ -107,8 +130,9 @@ describe('convertCsv', () => {
       placeholderPack: meta.placeholder
     });
     expect(errors).toEqual([]);
-    expect(items).toHaveLength(89);
+    expect(items).toHaveLength(99);
     expect(items.every((i) => i.id.startsWith('rs-'))).toBe(true);
+    expect(items.filter((i) => i.type === 'freetext')).toHaveLength(10);
     expect(items.some((i) => i.reviewPending)).toBe(false);
     for (const item of items) expect(item.source.length).toBeGreaterThan(10);
     // Ülevaataja otsus: "korda" palve on ÜTLE UUESTI, KORDA on vale vastus.

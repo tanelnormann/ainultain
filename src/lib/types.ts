@@ -1,6 +1,6 @@
 import type { Card } from 'ts-fsrs';
 
-export type ItemType = 'flashcard' | 'mcq' | 'ordering';
+export type ItemType = 'flashcard' | 'mcq' | 'ordering' | 'freetext';
 
 interface BaseItem {
   id: string;
@@ -40,7 +40,18 @@ export interface OrderingItem extends BaseItem {
   steps: string[];
 }
 
-export type Item = FlashcardItem | McqItem | OrderingItem;
+/** Vaba vastus: kasutaja kirjutab vastuse ise, äpp kontrollib võtmeosi (src/lib/freetext.ts). */
+export interface FreeTextItem extends BaseItem {
+  type: 'freetext';
+  /** Näidisvastus, mida näidatakse pärast vastamist. */
+  answer: string;
+  /** Osad, mis peavad vastuses olema selles järjekorras. Iga osa on lubatud kujude loend. */
+  keyParts: string[][];
+  /** Sõnad, mille olemasolu teeb vastuse alati valeks (nt KORDA). */
+  forbidden: string[];
+}
+
+export type Item = FlashcardItem | McqItem | OrderingItem | FreeTextItem;
 
 export interface Pack {
   id: string;
