@@ -47,7 +47,7 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
       )}
       <p class="source muted small">
         <span class="label">Allikas:</span> {item.source}
-        {item.reviewPending && ' (ootab meditsiinilist ülevaatust)'}
+        {item.reviewPending && ' (ootab ülevaatust)'}
       </p>
       {mailto ? (
         <a class="link" href={mailto} onClick={() => setReporting(true)}>

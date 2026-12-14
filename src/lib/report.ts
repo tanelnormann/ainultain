@@ -11,7 +11,7 @@ export interface ReportInput {
   packTitle?: string;
   /** Kas vastus oli õige; mälukaardi puhul null. */
   correct: boolean | null;
-  /** Mida kasutaja vastas (valikvastus või järjestus), kui see on teada. */
+  /** Mida kasutaja vastas (valikvastus, järjestus või ise kirjutatud vastus), kui see on teada. */
   given?: string;
 }
 
@@ -43,7 +43,14 @@ export function buildReportMailto({ contact, item, packTitle, correct, given }: 
   const to = contact.trim();
   if (!VALID_EMAIL.test(to)) return null;
 
-  const result = correct === null ? 'mälukaart' : correct ? 'vastasin õigesti' : 'vastasin valesti';
+  const result =
+    correct === null
+      ? item.type === 'freetext'
+        ? 'äpp ei leidnud kõiki osi, hindan ise'
+        : 'mälukaart'
+      : correct
+        ? 'vastasin õigesti'
+        : 'vastasin valesti';
   const lines = [
     'Mis on valesti, mis jäi segaseks või miks vastasid nii, nagu vastasid? Kirjuta siia:',
     '',
@@ -55,7 +62,7 @@ export function buildReportMailto({ contact, item, packTitle, correct, given }: 
     `Küsimus: ${clip(item.question)}`,
     `Õige vastus: ${clip(correctAnswerText(item))}`
   ];
-  if (given !== undefined && correct === false) lines.push(`Minu vastus: ${clip(given)}`);
+  if (given !== undefined && (correct === false || (correct === null && item.type === 'freetext'))) lines.push(`Minu vastus: ${clip(given)}`);
   lines.push(`Tulemus: ${result}`);
 
   const subject = `Ainult Ain: viga küsimuses ${item.id}`;
