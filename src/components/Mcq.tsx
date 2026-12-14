@@ -8,10 +8,11 @@ interface Props {
   item: McqItem;
   onAnswer: (o: Outcome) => void;
   onNext: () => void;
+  packTitle?: string;
 }
 
 /** Valikvastus: tagasiside näidatakse alati, et vale variant meelde ei jääks. */
-export function Mcq({ item, onAnswer, onNext }: Props) {
+export function Mcq({ item, onAnswer, onNext, packTitle }: Props) {
   const options = useMemo(() => shuffle([item.answer, ...item.distractors]), [item]);
   const [picked, setPicked] = useState<string | null>(null);
   const [done, setDone] = useState<{ correct: boolean; confidence?: Confidence } | null>(null);
@@ -55,6 +56,8 @@ export function Mcq({ item, onAnswer, onNext }: Props) {
           correct={done.correct}
           answer={done.correct ? undefined : item.answer}
           confidentError={!done.correct && done.confidence === 'sure'}
+          packTitle={packTitle}
+          given={picked ?? undefined}
           onNext={onNext}
         />
       )}

@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { ERROR_REPORT_CONTACT } from '../config';
+import { buildReportMailto } from '../lib/report';
 import type { Item } from '../lib/types';
 
 interface Props {
@@ -9,12 +10,17 @@ interface Props {
   answer?: string;
   children?: preact.ComponentChildren;
   confidentError?: boolean;
+  /** Teemapaki nimi veateate jaoks. */
+  packTitle?: string;
+  /** Kasutaja vastus tekstina veateate jaoks (valikvastus, järjestus). */
+  given?: string;
   onNext: () => void;
 }
 
 /** Pärast iga vastust: õige vastus + üks lause selgitust. Kunagi ei pea uuesti vastama. */
-export function Feedback({ item, correct, answer, children, confidentError, onNext }: Props) {
+export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, onNext }: Props) {
   const [reporting, setReporting] = useState(false);
+  const mailto = buildReportMailto({ contact: ERROR_REPORT_CONTACT, item, packTitle, correct, given });
   return (
     <div class="feedback" role="status">
       {correct !== null && (
@@ -46,22 +52,32 @@ export function Feedback({ item, correct, answer, children, confidentError, onNe
         <button class="primary" onClick={onNext} autoFocus>
           Edasi
         </button>
-        <button class="link" onClick={() => setReporting(!reporting)}>
-          Teata veast
-        </button>
+        {mailto ? (
+          <a class="link" href={mailto} onClick={() => setReporting(true)}>
+            Teata veast
+          </a>
+        ) : (
+          <button class="link" onClick={() => setReporting(!reporting)}>
+            Teata veast
+          </button>
+        )}
       </div>
       {reporting && (
         <div class="report">
-          <p>Kirjuta, mis on valesti, ja lisa see tähis:</p>
+          {mailto ? (
+            <p>
+              Avaneb e-kiri, kus küsimus on juba kirjas. Kirjuta, mis on valesti või miks vastasid nii, ja saada.
+              Kui e-posti rakendus ei avanenud, saada kiri aadressile <span class="contact">{ERROR_REPORT_CONTACT}</span>{' '}
+              ja lisa see tähis:
+            </p>
+          ) : (
+            <p>Kirjuta, mis on valesti, ja lisa see tähis:</p>
+          )}
           <code>
             {item.id} v{item.version}
           </code>
-          <p>
-            {ERROR_REPORT_CONTACT
-              ? `Saada see aadressile ${ERROR_REPORT_CONTACT}.`
-              : 'Saada see sisu eest vastutajale. (Kontakt on veel määramata.)'}
-          </p>
-          <p class="muted">Äpp ise midagi ei saada.</p>
+          {!mailto && <p>Saada see sisu eest vastutajale. (Kontakt on veel määramata.)</p>}
+          <p class="muted">Äpp ise midagi ei saada. Kiri läheb sinu enda e-postist.</p>
         </div>
       )}
     </div>

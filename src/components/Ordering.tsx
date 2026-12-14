@@ -3,15 +3,17 @@ import { shuffleNotIdentity } from '../lib/shuffle';
 import type { Confidence, OrderingItem, Outcome } from '../lib/types';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
+import { orderText } from '../lib/report';
 
 interface Props {
   item: OrderingItem;
   onAnswer: (o: Outcome) => void;
   onNext: () => void;
+  packTitle?: string;
 }
 
 /** Järjestamine: puuduta samme õiges järjekorras. Puudutus valitud sammul võtab selle tagasi. */
-export function Ordering({ item, onAnswer, onNext }: Props) {
+export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
   const pool = useMemo(() => shuffleNotIdentity(item.steps), [item]);
   const [chosen, setChosen] = useState<string[]>([]);
   const [done, setDone] = useState<{ correct: boolean; confidence?: Confidence } | null>(null);
@@ -64,6 +66,8 @@ export function Ordering({ item, onAnswer, onNext }: Props) {
           item={item}
           correct={done.correct}
           confidentError={!done.correct && done.confidence === 'sure'}
+          packTitle={packTitle}
+          given={orderText(chosen)}
           onNext={onNext}
         >
           {!done.correct && (

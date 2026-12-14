@@ -17,13 +17,15 @@ interface Props {
   progress: Map<string, ItemProgress>;
   onProgress: (p: ItemProgress) => void;
   onFinish: (result: { answered: number; mistakes: Mistake[] }) => void;
+  /** Teemapaki nimi (veateate jaoks). */
+  packTitle?: string;
 }
 
 /**
  * Üks kordamissessioon. Iga vastus salvestatakse kohe, nii et sessiooni võib
  * igal hetkel katkestada ja hiljem jätkata.
  */
-export function Session({ initialQueue, progress, onProgress, onFinish }: Props) {
+export function Session({ initialQueue, progress, onProgress, onFinish, packTitle }: Props) {
   const [queue, setQueue] = useState(initialQueue);
   const [pos, setPos] = useState(0);
   const [answered, setAnswered] = useState(0);
@@ -72,9 +74,9 @@ export function Session({ initialQueue, progress, onProgress, onFinish }: Props)
         {item.safetyCritical && <span class="badge">ohutuskriitiline</span>}
       </p>
       <h2 class="question">{item.question}</h2>
-      {item.type === 'flashcard' && <Flashcard key={key} item={item} onAnswer={handleAnswer} onNext={next} />}
-      {item.type === 'mcq' && <Mcq key={key} item={item} onAnswer={handleAnswer} onNext={next} />}
-      {item.type === 'ordering' && <Ordering key={key} item={item} onAnswer={handleAnswer} onNext={next} />}
+      {item.type === 'flashcard' && <Flashcard key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
+      {item.type === 'mcq' && <Mcq key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
+      {item.type === 'ordering' && <Ordering key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
     </section>
   );
 }
