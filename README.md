@@ -61,8 +61,14 @@ npm run preview     # näitab valmis äppi (nagu see oleks päriselt üleval)
 Kaust `dist/` on valmis äpp: tavalised failid, mida saab panna ükskõik millisele staatilisele veebimajutusele.
 
 **GitHub Pages:** iga muudatus `main` harus pannakse automaatselt üles aadressile
-<https://tanelnormann.github.io/kordamine/> (`.github/workflows/pages.yml`). Selleks peab repo
+<https://tanelnormann.github.io/ainultain/> (`.github/workflows/pages.yml`). Selleks peab repo
 Settings → Pages → Source olema **GitHub Actions**.
+
+Äpi aadress tuleb repo nimest. Kõik teed äpis on suhtelised (`base: './'` failis `vite.config.ts`),
+nii et repo ümbernimetamine ei nõua koodimuudatust: pärast ümbernimetamist käivita Actions'is
+„Avalda GitHub Pagesis“ uuesti ja äpp on uuel aadressil. Vana aadress lakkab töötamast.
+Õppimise edenemine jääb alles, sest see on seotud domeeniga `tanelnormann.github.io`, mitte teega.
+Andmebaasi nime (`DB_NAME` failis `src/lib/storage.ts`) ära muuda, muidu kaob kõigi edenemine.
 
 Pärast esimest avamist töötab äpp ka ilma võrguta ja seda saab telefonis lisada avakuvale.
 

@@ -1,7 +1,7 @@
 name: Avalda GitHub Pagesis
 
 # Iga kord, kui main haru muutub, ehitatakse äpp ja pannakse üles aadressile
-# https://tanelnormann.github.io/kordamine/
+# https://tanelnormann.github.io/ainultain/ (aadress tuleb repo nimest)
 # Eeldus: repo Settings -> Pages -> Source = "GitHub Actions".
 
 on:

@@ -15,6 +15,7 @@ interface KordamineDB extends DBSchema {
   log: { key: number; value: ReviewEntry; indexes: { byItem: string } };
 }
 
+// Ära muuda: see on brauseris andmebaasi nimi. Uue nimega algaks kõigil edenemine nullist.
 const DB_NAME = 'kordamine';
 const DB_VERSION = 1;
 
