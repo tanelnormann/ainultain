@@ -6,7 +6,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Kõik failid (ka sisupakk) laetakse esimesel avamisel seadmesse.
 // Pärast seda töötab äpp täiesti ilma võrguühenduseta.
 // NB: siia ei lisata väliseid fonte, CDN-e ega analüütikat. Ainus väline päring on küpsisteta
-// külastuste loendur (src/lib/counter.ts), mis võrguta lihtsalt jääb tegemata.
+// anonüümne loendur (src/lib/counter.ts), mis võrguta ootab seadmes ja saadetakse hiljem.
 export default defineConfig({
   base: './',
   plugins: [

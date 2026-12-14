@@ -6,8 +6,8 @@
 export const ERROR_REPORT_CONTACT = '';
 
 /**
- * Külastuste loendur (GoatCounter, https://www.goatcounter.com). Loeb ainult, mitu korda äppi avati ja
- * mitu korda valdkonda valiti. Küpsiseid, kontot ega õppimisandmeid ei saadeta.
+ * Anonüümne loendur (GoatCounter, https://www.goatcounter.com): äpi avamised, valdkonna valikud ja õiged/valed
+ * vastused küsimuste kaupa. Küpsiseid, kasutaja andmeid ega valitud vastusevarianti ei saadeta. Vt src/lib/counter.ts.
  * Siia käib GoatCounteri saidi kood: aadressi https://KOOD.goatcounter.com esimene osa (nt "kordamine").
  * Konto loodi 2026-12-14, statistika: https://kordamine.goatcounter.com. Tühja väärtusega loendur ei tööta.
  */

@@ -6,7 +6,7 @@ import { Session, type Mistake } from './components/Session';
 import { Summary } from './components/Summary';
 import { loadPacks, loadSelectedPackId, saveSelectedPackId } from './lib/content';
 import { buildQueue, SESSION_SIZES } from './lib/queue';
-import { count } from './lib/counter';
+import { count, startCounter } from './lib/counter';
 import { loadAllProgress, requestPersistence } from './lib/storage';
 import type { Item, ItemProgress, Pack } from './lib/types';
 
@@ -33,6 +33,7 @@ export function App() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     void requestPersistence();
     count('/', { title: 'Kordamine' });
+    startCounter();
   }, []);
 
   const updateOne = (p: ItemProgress) =>

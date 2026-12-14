@@ -48,7 +48,7 @@ export function DataPage({ onBack, onReplaced }: Props) {
     <section class="data">
       <h2>Andmed ja varukoopia</h2>
       <p>
-        Sinu edenemine on ainult selles seadmes. Äpp ei saada midagi serverisse ja kontot pole. Kui vahetad telefoni
+        Sinu edenemine on ainult selles seadmes. Serveris seda ei hoita ja kontot pole. Kui vahetad telefoni
         või brauser kustutab andmed, aitab ainult varukoopia fail.
       </p>
       <button class="primary" onClick={doExport}>

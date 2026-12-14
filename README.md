@@ -35,9 +35,11 @@ hajutatud kordamisel.
 Mida äpis teadlikult **ei ole**: seeriad koos nullimisega, elud/südamed, edetabelid, punktid, märgid,
 kiiruspunktid, kontod, server, jälgiv analüütika, asukoht, välised fondid ja CDN-id.
 
-**Külastuste loendur.** Äpp loeb anonüümselt ainult kahte asja: mitu korda äppi avati ja mitu korda valdkonda
-valiti ([GoatCounter](https://www.goatcounter.com), küpsisteta). Õppimisandmeid ega kasutaja andmeid ei saadeta.
-Võrguta päring jääb tegemata. Loendur töötab alles siis, kui failis `src/config.ts` on `GOATCOUNTER_CODE` täidetud;
+**Anonüümne loendur.** Äpp loeb kokku ainult kolme asja: mitu korda äppi avati, mitu korda valdkonda valiti
+ja mitu korda igale küsimusele vastati õigesti või valesti (`oige/<id>`, `vale/<id>`)
+([GoatCounter](https://www.goatcounter.com), küpsisteta). Kasutaja andmeid ja valitud vastusevarianti ei saadeta.
+Võrguta tehtud sündmused hoitakse seadmes (kuni 300) ja saadetakse, kui võrk tagasi tuleb.
+Loendur töötab ainult siis, kui failis `src/config.ts` on `GOATCOUNTER_CODE` täidetud;
 numbrid näeb aadressil `https://KOOD.goatcounter.com`.
 
 Äpp **ei õpeta käelisi oskusi**. Iga küsimuse juures võib olla märge "Harjuta väljas", mis ütleb, mida tuleb
