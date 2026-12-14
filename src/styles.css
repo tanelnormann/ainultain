@@ -119,3 +119,11 @@ button.again { border-color: var(--bad); }
 .file { display: grid; gap: 6px; }
 .status { background: var(--ok-bg); padding: 8px 10px; border-radius: var(--radius); }
 hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
+
+/* Valdkonna valik avalehel (Meditsiin, Side, ...) */
+.chooser-label { margin: 0 0 4px; }
+.area-chooser { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0 0 16px; }
+.area-chooser .area { font: inherit; font-weight: 600; padding: 12px; border-radius: var(--radius); border: 2px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; text-align: center; }
+.area-chooser .area .sub { display: block; font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+.area-chooser .area.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
+.area-chooser .area.selected .sub { color: inherit; opacity: 0.85; }

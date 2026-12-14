@@ -1,6 +1,8 @@
 {
   "id": "tccc",
   "title": "TCCC ja MARCH (ASM-tase)",
+  "valdkond": "Meditsiin",
   "description": "60 küsimust TCCC 1. taseme (ASM) põhiteadmistest: faasid, MARCH, žgutt, haava tamponeerimine, hingamisteed, šokk ja alajahtumine, muud vigastused ning üleandmine. Alus: CoTCCC TCCC juhend 2026-05-01. OOTAB MEDITSIINILIST ÜLEVAATUST: küsimused on AI kirjutatud mustand ja neid pole veel meditsiinitaustaga inimene kontrollinud. Kui midagi erineb sellest, mida instruktor õpetab, kehtib instruktori õpetus.",
+  "ylevaatuse_hoiatus": "Ootab meditsiinilist ülevaatust. Küsimused on kirjutatud avalike TCCC juhendite põhjal, aga meditsiinitaustaga inimene pole neid veel kontrollinud. Kui midagi erineb sellest, mida instruktor õpetab, kehtib instruktori õpetus.",
   "placeholder": false
 }

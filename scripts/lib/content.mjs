@@ -273,19 +273,46 @@ export function convertCsv(csvText, opts = {}) {
 }
 
 /**
- * @param {{id: string, title: string, description?: string, placeholder?: boolean}} meta
+ * @param {{id: string, title: string, valdkond?: string, description?: string, ylevaatuse_hoiatus?: string, placeholder?: boolean}} meta
  * @param {any[]} items
  * @param {string} [generatedAt]
  */
 export function buildPack(meta, items, generatedAt = new Date().toISOString()) {
   if (!meta.id || !meta.title) throw new Error('Paki kirjelduses (meta.json) peavad olema "id" ja "title".');
-  return {
+  /** @type {any} */
+  const pack = {
     id: meta.id,
     title: meta.title,
+    area: meta.valdkond || meta.title,
     description: meta.description ?? '',
     placeholder: meta.placeholder === true,
     reviewPending: items.some((i) => i.reviewPending === true),
     generatedAt,
     items
   };
+  if (meta.ylevaatuse_hoiatus) pack.reviewNotice = meta.ylevaatuse_hoiatus;
+  return pack;
+}
+
+/**
+ * Kontrollib, et pakkide id-d ja küsimuste id-d oleksid üle kõigi pakkide unikaalsed.
+ * Edenemine salvestatakse küsimuse id järgi, seega kaks sama id-ga küsimust läheksid segi.
+ * @param {{id: string, items: {id: string}[]}[]} packs
+ * @returns {string[]} vead
+ */
+export function checkPacks(packs) {
+  const errors = [];
+  const packIds = new Set();
+  /** @type {Map<string, string>} */
+  const itemOwner = new Map();
+  for (const p of packs) {
+    if (packIds.has(p.id)) errors.push(`Paki id "${p.id}" on kahel pakil.`);
+    packIds.add(p.id);
+    for (const item of p.items) {
+      const owner = itemOwner.get(item.id);
+      if (owner) errors.push(`Küsimuse id "${item.id}" on nii pakis "${owner}" kui ka "${p.id}".`);
+      else itemOwner.set(item.id, p.id);
+    }
+  }
+  return errors;
 }

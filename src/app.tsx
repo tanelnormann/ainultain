@@ -4,7 +4,7 @@ import { DataPage } from './components/DataPage';
 import { Home } from './components/Home';
 import { Session, type Mistake } from './components/Session';
 import { Summary } from './components/Summary';
-import { loadPack } from './lib/content';
+import { loadPacks, loadSelectedPackId, saveSelectedPackId } from './lib/content';
 import { buildQueue, SESSION_SIZES } from './lib/queue';
 import { loadAllProgress, requestPersistence } from './lib/storage';
 import type { Item, ItemProgress, Pack } from './lib/types';
@@ -17,15 +17,16 @@ type Screen =
   | { name: 'about' };
 
 export function App() {
-  const [pack, setPack] = useState<Pack | null>(null);
+  const [packs, setPacks] = useState<Pack[] | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(loadSelectedPackId());
   const [progress, setProgress] = useState<Map<string, ItemProgress>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ name: 'home' });
 
   useEffect(() => {
-    Promise.all([loadPack(), loadAllProgress()])
+    Promise.all([loadPacks(), loadAllProgress()])
       .then(([p, prog]) => {
-        setPack(p);
+        setPacks(p);
         setProgress(prog);
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
@@ -39,15 +40,26 @@ export function App() {
       return next;
     });
 
+  // Valitud pakk. Kui salvestatud valikut enam pole (pakk eemaldati), küsitakse uuesti.
+  const pack = packs?.find((p) => p.id === selectedId) ?? null;
+  const selectPack = (id: string) => {
+    setSelectedId(id);
+    saveSelectedPackId(id);
+  };
+
   let body;
   if (error) body = <p class="warn">{error}</p>;
-  else if (!pack) body = <p class="muted">Laen…</p>;
+  else if (!packs) body = <p class="muted">Laen…</p>;
   else if (screen.name === 'home')
     body = (
       <Home
+        key={pack?.id ?? 'none'}
+        packs={packs}
         pack={pack}
+        onSelectPack={selectPack}
         progress={progress}
         onStart={(minutes, topic) => {
+          if (!pack) return;
           const queue = buildQueue(pack.items, progress, new Date(), SESSION_SIZES[minutes], topic);
           if (queue.length > 0) setScreen({ name: 'session', queue });
         }}
