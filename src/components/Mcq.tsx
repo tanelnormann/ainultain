@@ -80,7 +80,7 @@ export function Mcq({ item, onAnswer, onNext, packTitle }: Props) {
           packTitle={packTitle}
           given={picked ?? undefined}
           onNext={onNext}
-          action={item.safetyCritical && !confidentError ? <ConfidenceButtons onPick={pickConfidence} /> : undefined}
+          action={item.safetyCritical && !confidentError ? <ConfidenceButtons correct={done.correct} onPick={pickConfidence} /> : undefined}
         />
       )}
     </div>

@@ -86,7 +86,7 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
           item={item}
           correct={done.correct}
           confidentError={confidentError}
-          action={item.safetyCritical && !confidentError ? <ConfidenceButtons onPick={pickConfidence} /> : undefined}
+          action={item.safetyCritical && !confidentError ? <ConfidenceButtons correct={done.correct} onPick={pickConfidence} /> : undefined}
           packTitle={packTitle}
           given={orderText(chosen)}
           onNext={onNext}
