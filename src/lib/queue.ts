@@ -1,4 +1,5 @@
 import { currentProgress, isDue, isNew, recallProbability } from './scheduler';
+import { shuffle } from './shuffle';
 import type { Item, ItemProgress } from './types';
 
 /** Sessiooni pikkus minutites -> umbes mitu küsimust (u 20–25 s küsimuse kohta). */
@@ -10,17 +11,25 @@ export interface QueueStats {
 }
 
 /**
+ * Meenumistõenäosuse samm, mille piires loetakse küsimused võrdselt ununenuks.
+ * Nende omavaheline järjekord on juhuslik, et sessioon ei algaks iga kord samamoodi.
+ */
+const RECALL_BUCKET = 0.05;
+
+/**
  * Koostab tänase kordamisjärjekorra:
  * 1. kordamist vajavad küsimused (kindlalt valesti vastatud ees, siis ohutuskriitilised,
- *    siis need, mis on kõige tõenäolisemalt ununenud);
- * 2. ülejäänud kohad täidetakse uute küsimustega (paki järjekorras).
+ *    siis need, mis on kõige tõenäolisemalt ununenud). Peaaegu sama ununemisastmega
+ *    küsimused tulevad juhuslikus järjekorras, aga prioriteet jääb alles;
+ * 2. ülejäänud kohad täidetakse uute küsimustega juhuslikus järjekorras.
  */
 export function buildQueue(
   items: Item[],
   stored: Map<string, ItemProgress>,
   now: Date,
   size: number,
-  topic?: string
+  topic?: string,
+  rand: () => number = Math.random
 ): Item[] {
   const pool = topic ? items.filter((i) => i.topic === topic) : items;
   const due: { item: Item; p: ItemProgress; r: number }[] = [];
@@ -30,12 +39,15 @@ export function buildQueue(
     if (isNew(p)) fresh.push(item);
     else if (isDue(p, now)) due.push({ item, p, r: recallProbability(item, p, now) });
   }
-  due.sort((a, b) => {
+  // Kõigepealt segatakse, siis sorditakse stabiilselt prioriteedi järgi:
+  // võrdse prioriteediga küsimused jäävad juhuslikku järjekorda.
+  const bucket = (r: number) => Math.floor(r / RECALL_BUCKET);
+  const dueSorted = shuffle(due, rand).sort((a, b) => {
     if (a.p.confidentError !== b.p.confidentError) return a.p.confidentError ? -1 : 1;
     if (a.item.safetyCritical !== b.item.safetyCritical) return a.item.safetyCritical ? -1 : 1;
-    return a.r - b.r;
+    return bucket(a.r) - bucket(b.r);
   });
-  return [...due.map((d) => d.item), ...fresh].slice(0, size);
+  return [...dueSorted.map((d) => d.item), ...shuffle(fresh, rand)].slice(0, size);
 }
 
 export function queueStats(items: Item[], stored: Map<string, ItemProgress>, now: Date): QueueStats {
