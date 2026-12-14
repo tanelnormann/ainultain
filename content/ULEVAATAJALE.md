@@ -26,6 +26,7 @@ fail „TCCC sisu õppeäpi jaoks.md“.
    - Kas õige vastus vastab sellele, mida **Kaitseliidus praegu õpetatakse**?
    - Kas mõni vale variant on tegelikult ka õige (või KL-is õpetatav)?
    - Kas selgitus on õige ja arusaadav?
+   - Kas iga vale variandi „Miks?“ selgitus (veerg valede_selgitused) on õige? Need on samas järjekorras nagu valed variandid.
    - Kas terminid sobivad (nt „pingutuspulk“, „kõrgele ja tugevalt“, „taktikalise abi faas“)?
 3. Kui rida on korras, kirjuta veergu `ylevaataja` **oma nimi** asemele „OOTAB ÜLEVAATUST“.
 4. Kui rida vajab parandust, paranda see või kirjuta märkus. Kui **õige vastus muutub**, tõsta `versioon` ühe võrra.

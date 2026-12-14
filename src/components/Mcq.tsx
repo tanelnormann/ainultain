@@ -79,6 +79,7 @@ export function Mcq({ item, onAnswer, onNext, packTitle }: Props) {
           confidentError={confidentError}
           packTitle={packTitle}
           given={picked ?? undefined}
+          whyWrong={picked !== null && !done.correct ? item.whyWrong?.[picked] : undefined}
           onNext={onNext}
           action={item.safetyCritical && !confidentError ? <ConfidenceButtons correct={done.correct} onPick={pickConfidence} /> : undefined}
         />

@@ -11,6 +11,7 @@ export const COLUMNS = [
   'kysimus',
   'vastus',
   'valed_variandid',
+  'valede_selgitused',
   'sammud',
   'selgitus',
   'valjas_harjutada',
@@ -21,8 +22,13 @@ export const COLUMNS = [
   'votmesonad'
 ];
 
-/** Veerud, mis võivad tabelist puududa (vanemates tabelites neid pole). */
-export const OPTIONAL_COLUMNS = ['votmesonad'];
+/**
+ * Veerud, mis võivad tabelist puududa (vanemad tabelid ilma nendeta töötavad edasi).
+ * valede_selgitused: iga vale variandi kohta lühike põhjendus, miks see on vale. Samas järjekorras
+ * nagu valed_variandid ja samuti eraldajaga |. Äpp näitab seda nupu „Miks minu vastus on vale?“ taga.
+ * votmesonad: vaba vastuse küsimuse võtmeosad.
+ */
+export const OPTIONAL_COLUMNS = ['valede_selgitused', 'votmesonad'];
 
 /**
  * Kui veerus "ylevaataja" on "OOTAB ÜLEVAATUST" (või muu "ootab ..." tekst), pole küsimust veel
@@ -269,6 +275,24 @@ export function convertCsv(csvText, opts = {}) {
       if (distractors.includes(r.vastus)) rowErrors.push(`${where}: õige vastus on ka valede variantide hulgas.`);
       item.answer = r.vastus;
       item.distractors = distractors;
+      const notes = (r.valede_selgitused ?? '').split('|').map((x) => x.trim());
+      if (r.valede_selgitused) {
+        if (notes.length !== distractors.length) {
+          rowErrors.push(
+            `${where}: valede_selgitused: ${notes.length} selgitust, aga ${distractors.length} valet varianti. ` +
+              'Iga vale variandi kohta peab olema üks selgitus samas järjekorras (eraldajaks |).'
+          );
+        } else if (notes.some((n) => n === '')) {
+          rowErrors.push(`${where}: valede_selgitused: mõni selgitus on tühi.`);
+        } else {
+          /** @type {Record<string, string>} */
+          const whyWrong = {};
+          distractors.forEach((d, i) => {
+            whyWrong[d] = notes[i];
+          });
+          item.whyWrong = whyWrong;
+        }
+      }
     } else if (type === 'ordering') {
       const steps = splitList(r.sammud ?? '');
       if (steps.length < 3) rowErrors.push(`${where}: järjestusülesandel peab olema vähemalt 3 sammu (eraldajaks |).`);
@@ -285,6 +309,10 @@ export function convertCsv(csvText, opts = {}) {
       item.answer = r.vastus;
       item.keyParts = keyParts;
       item.forbidden = splitList(r.valed_variandid ?? '');
+    }
+
+    if (type && type !== 'mcq' && r.valede_selgitused) {
+      rowErrors.push(`${where}: valede_selgitused sobib ainult valikküsimusele (tyyp "valik").`);
     }
 
     if (!placeholderPack && /PLACEHOLDER/i.test(Object.values(r).join(' '))) {
