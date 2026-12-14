@@ -55,8 +55,14 @@ export function DataPage({ onBack, onReplaced }: Props) {
         Salvesta varukoopia faili
       </button>
       <label class="file">
-        Taasta varukoopiast (asendab praeguse edenemise)
-        <input type="file" accept="application/json,.json" onChange={(e) => doImport((e.target as HTMLInputElement).files?.[0])} />
+        <span class="file-btn">Taasta varukoopiast</span>
+        <span class="muted small">Asendab praeguse edenemise valitud faili sisuga.</span>
+        <input
+          class="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => doImport((e.target as HTMLInputElement).files?.[0])}
+        />
       </label>
       {msg && <p class="status">{msg}</p>}
       <hr />
@@ -76,7 +82,7 @@ export function DataPage({ onBack, onReplaced }: Props) {
         </div>
       )}
       <button class="link" onClick={onBack}>
-        ← Tagasi
+        ← Avaleht
       </button>
     </section>
   );

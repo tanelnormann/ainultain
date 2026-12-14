@@ -26,7 +26,7 @@ export function About({ onBack, onIntro }: { onBack: () => void; onIntro: () => 
         <li>Asukohta, reklaami ega jälgivat analüütikat pole.</li>
       </ul>
       <button class="link" onClick={onBack}>
-        ← Tagasi
+        ← Avaleht
       </button>
     </section>
   );
