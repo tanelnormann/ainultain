@@ -124,11 +124,17 @@ export function App() {
   return (
     <div class="shell">
       <header class="app-head">
-        <h1>
-          <button class="title-btn" onClick={() => setScreen({ name: 'home' })}>
-            Kordamine
+        {screen.name === 'data' || screen.name === 'about' ? (
+          <button class="link back" onClick={() => setScreen({ name: 'home' })}>
+            ← Avaleht
           </button>
-        </h1>
+        ) : (
+          <h1>
+            <button class="title-btn" onClick={() => setScreen({ name: 'home' })}>
+              Kordamine
+            </button>
+          </h1>
+        )}
         {pack?.placeholder && <span class="badge placeholder">PLACEHOLDER</span>}
         {pack && !pack.placeholder && pack.reviewPending && (
           <span class="badge placeholder">OOTAB ÜLEVAATUST</span>
