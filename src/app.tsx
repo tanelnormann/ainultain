@@ -131,6 +131,7 @@ export function App() {
         ) : (
           <h1>
             <button class="title-btn" onClick={() => setScreen({ name: 'home' })}>
+              <img class="title-logo" src="./icon.svg" width={28} height={28} alt="" />
               Ainult Ain
             </button>
           </h1>
