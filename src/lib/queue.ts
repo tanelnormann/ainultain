@@ -8,6 +8,8 @@ export const SESSION_SIZES: Record<2 | 5 | 10, number> = { 2: 5, 5: 12, 10: 25 }
 export interface QueueStats {
   due: number;
   fresh: number;
+  /** Varaseim järgmine kordamisaeg nendest, mida on nähtud, aga mis pole veel käes. null: pole midagi. */
+  nextDue: Date | null;
 }
 
 /**
@@ -53,12 +55,14 @@ export function buildQueue(
 export function queueStats(items: Item[], stored: Map<string, ItemProgress>, now: Date): QueueStats {
   let due = 0;
   let fresh = 0;
+  let nextDue: Date | null = null;
   for (const item of items) {
     const p = currentProgress(item, stored.get(item.id), now);
     if (isNew(p)) fresh++;
     else if (isDue(p, now)) due++;
+    else if (!nextDue || p.card.due < nextDue) nextDue = p.card.due;
   }
-  return { due, fresh };
+  return { due, fresh, nextDue };
 }
 
 /**

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { shuffleNotIdentity } from '../lib/shuffle';
 import type { Confidence, OrderingItem, Outcome } from '../lib/types';
+import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
 import { orderText } from '../lib/report';
@@ -30,10 +31,16 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
     <div class="exercise">
       <ol class="chosen">
         {chosen.map((s, i) => {
-          const cls = done ? (s === item.steps[i] ? 'step correct' : 'step wrong') : 'step';
+          const ok = s === item.steps[i];
+          const cls = done ? (ok ? 'step correct' : 'step wrong') : 'step';
           return (
             <li key={s}>
               <button class={cls} disabled={!!done} onClick={() => setChosen(chosen.filter((c) => c !== s))}>
+                {done && (
+                  <span class="mark" aria-label={ok ? 'õiges kohas' : 'vales kohas'}>
+                    {ok ? '✓' : '✗'}
+                  </span>
+                )}
                 {s}
               </button>
             </li>
@@ -52,15 +59,17 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
           ))}
         </ul>
       )}
-      {!done &&
-        complete &&
-        (item.safetyCritical ? (
-          <ConfidenceButtons disabled={false} onPick={submit} />
-        ) : (
-          <button class="primary" onClick={() => submit()}>
-            Kontrolli
-          </button>
-        ))}
+      {!done && (
+        <ActionBar>
+          {complete && item.safetyCritical ? (
+            <ConfidenceButtons onPick={submit} />
+          ) : (
+            <button class="primary wide" disabled={!complete} onClick={() => submit()}>
+              {complete ? 'Kontrolli' : `Vali veel ${remaining.length}`}
+            </button>
+          )}
+        </ActionBar>
+      )}
       {done && (
         <Feedback
           item={item}

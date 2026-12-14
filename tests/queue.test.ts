@@ -85,7 +85,15 @@ describe('buildQueue', () => {
   });
 
   it('queueStats loeb tähtajal ja uued', () => {
-    expect(queueStats(items, stored, later)).toEqual({ due: 3, fresh: 3 });
+    expect(queueStats(items, stored, later)).toEqual({ due: 3, fresh: 3, nextDue: null });
+  });
+
+  it('queueStats annab varaseima järgmise kordamisaja', () => {
+    const soon = new Date(T0.getTime() + 1000);
+    const s = queueStats(items, stored, soon);
+    expect(s.due).toBe(0);
+    const dues = [...stored.values()].map((p) => p.card.due.getTime());
+    expect(s.nextDue?.getTime()).toBe(Math.min(...dues));
   });
 });
 

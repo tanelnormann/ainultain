@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { shuffle } from '../lib/shuffle';
 import type { Confidence, McqItem, Outcome } from '../lib/types';
+import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
 
@@ -29,27 +30,41 @@ export function Mcq({ item, onAnswer, onNext, packTitle }: Props) {
       <ul class="options">
         {options.map((o) => {
           let cls = 'option';
+          let mark: string | null = null;
           if (done) {
-            if (o === item.answer) cls += ' correct';
-            else if (o === picked) cls += ' wrong';
+            if (o === item.answer) {
+              cls += ' correct';
+              mark = '✓';
+            } else if (o === picked) {
+              cls += ' wrong';
+              mark = '✗';
+            }
           } else if (o === picked) cls += ' selected';
           return (
             <li key={o}>
               <button class={cls} disabled={!!done} aria-pressed={o === picked} onClick={() => setPicked(o)}>
+                {mark && (
+                  <span class="mark" aria-label={mark === '✓' ? 'õige' : 'vale'}>
+                    {mark}
+                  </span>
+                )}
                 {o}
               </button>
             </li>
           );
         })}
       </ul>
-      {!done &&
-        (item.safetyCritical ? (
-          <ConfidenceButtons disabled={picked === null} onPick={submit} />
-        ) : (
-          <button class="primary" disabled={picked === null} onClick={() => submit()}>
-            Vasta
-          </button>
-        ))}
+      {!done && (
+        <ActionBar>
+          {item.safetyCritical && picked !== null ? (
+            <ConfidenceButtons onPick={submit} />
+          ) : (
+            <button class="primary wide" disabled={picked === null} onClick={() => submit()}>
+              {picked === null ? 'Vali vastus' : 'Vasta'}
+            </button>
+          )}
+        </ActionBar>
+      )}
       {done && (
         <Feedback
           item={item}

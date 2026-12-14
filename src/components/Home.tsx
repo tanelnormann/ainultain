@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { queueStats, SESSION_SIZES } from '../lib/queue';
 import { LEVEL_LABEL, topicReadiness } from '../lib/readiness';
 import type { ItemProgress, Pack } from '../lib/types';
+import { whenText } from '../lib/when';
 
 interface Props {
   packs: Pack[];
@@ -78,14 +79,7 @@ export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onA
         </div>
       )}
       <h2>{pack.title}</h2>
-      <p class="today">
-        {stats.due > 0
-          ? `Täna kordamiseks: ${stats.due} küsimust`
-          : stats.fresh > 0
-            ? 'Kordamist vajavaid küsimusi praegu pole. Võid alustada uutega.'
-            : 'Kõik on praegu korratud. Tule hiljem tagasi.'}
-        {stats.fresh > 0 && stats.due > 0 && ` (lisaks ${stats.fresh} uut)`}
-      </p>
+      <p class="today">{todayText(stats, now)}</p>
 
       <label class="topic-select">
         Alateema:{' '}
@@ -117,10 +111,11 @@ export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onA
               <span class="r-label">{LEVEL_LABEL[r.level]}</span>
             </div>
             <div class="bar" aria-hidden="true">
-              <div style={{ width: `${Math.round(r.recall * 100)}%` }} />
+              <div style={{ width: `${Math.round((r.seen / r.total) * 100)}%` }} />
             </div>
             <p class="muted small">
-              Nähtud {r.seen}/{r.total}. Meenumise tõenäosus praegu u {Math.round(r.recall * 100)}%.
+              Nähtud {r.seen}/{r.total}
+              {r.due > 0 && `, neist ${r.due} vaja korrata`}
             </p>
           </li>
         ))}
@@ -130,4 +125,14 @@ export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onA
       {footer}
     </section>
   );
+}
+
+/** Avalehe põhisõnum: mida täna teha. Peab olema kooskõlas teemade siltidega. */
+function todayText(stats: { due: number; fresh: number; nextDue: Date | null }, now: Date): string {
+  const { due, fresh, nextDue } = stats;
+  if (due > 0) return `Täna kordamiseks: ${due} küsimust${fresh > 0 ? ` (lisaks ${fresh} uut)` : ''}.`;
+  if (!nextDue) return `Ees on ${fresh} uut küsimust. Alusta lühikesest kordamisest.`;
+  const next = `Järgmine kordamine ${whenText(nextDue, now)}.`;
+  if (fresh > 0) return `Kordamised on praegu tehtud. ${next} Vahepeal võid õppida uusi küsimusi (${fresh}).`;
+  return `Kõik on korratud. ${next}`;
 }
