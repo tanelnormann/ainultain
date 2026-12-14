@@ -6,6 +6,7 @@ interface Props {
   item: FlashcardItem;
   onAnswer: (o: Outcome) => void;
   onNext: () => void;
+  packTitle?: string;
 }
 
 const GRADES: { grade: 1 | 2 | 3 | 4; label: string; hint: string }[] = [
@@ -16,7 +17,7 @@ const GRADES: { grade: 1 | 2 | 3 | 4; label: string; hint: string }[] = [
 ];
 
 /** Mälukaart: mõtle vastus enne välja, siis vaata ja hinda ise ausalt. */
-export function Flashcard({ item, onAnswer, onNext }: Props) {
+export function Flashcard({ item, onAnswer, onNext, packTitle }: Props) {
   const [revealed, setRevealed] = useState(false);
   const [graded, setGraded] = useState<number | null>(null);
 
@@ -52,5 +53,5 @@ export function Flashcard({ item, onAnswer, onNext }: Props) {
       </div>
     );
   }
-  return <Feedback item={item} correct={null} answer={item.answer} onNext={onNext} />;
+  return <Feedback item={item} correct={null} answer={item.answer} packTitle={packTitle} onNext={onNext} />;
 }

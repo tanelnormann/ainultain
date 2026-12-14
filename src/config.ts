@@ -1,9 +1,10 @@
 /**
- * Kuhu kasutaja saab sisuvigadest teada anda. Äpp ise midagi ei saada:
- * nupp "Teata veast" näitab ainult teksti, mille kasutaja saab ise edasi saata.
- * TO FILL IN: sisu eest vastutava inimese kontakt (nt e-post), kui see on otsustatud.
+ * Kuhu kasutaja saab sisuvigadest teada anda (e-post). Äpp ise midagi ei saada:
+ * nupp "Teata veast" avab kasutaja e-posti rakenduses kirja, kus pakk, küsimuse tähis, küsimus,
+ * õige vastus ja kasutaja vastus on juba kirjas (src/lib/report.ts). Aadress on avalik.
+ * Tühja väärtusega näitab nupp ainult küsimuse tähist.
  */
-export const ERROR_REPORT_CONTACT = '';
+export const ERROR_REPORT_CONTACT = 'tanel.normann+KLkordamine@gmail.com';
 
 /**
  * Anonüümne loendur (GoatCounter, https://www.goatcounter.com): äpi avamised, valdkonna valikud ja õiged/valed

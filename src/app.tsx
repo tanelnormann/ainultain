@@ -76,6 +76,7 @@ export function App() {
     body = (
       <Session
         initialQueue={screen.queue}
+        packTitle={pack?.title}
         progress={progress}
         onProgress={updateOne}
         onFinish={({ answered, mistakes }) => setScreen({ name: 'summary', answered, mistakes })}
