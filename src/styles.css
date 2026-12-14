@@ -154,3 +154,4 @@ button.option:disabled:not(.correct):not(.wrong) { opacity: 0.45; }
 @media (prefers-reduced-motion: reduce) { .progress > div { transition: none; } }
 .badge.repeat { background: var(--warn-bg); color: var(--fg); }
 .score { font-size: 1.15rem; font-weight: 600; }
+.bar-warn { margin: 0 0 8px; font-size: 0.95rem; }

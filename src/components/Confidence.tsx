@@ -7,13 +7,13 @@ const CHOICES: { value: Confidence; label: string }[] = [
 ];
 
 /**
- * Ohutuskriitilistel küsimustel on kindluse valik ühtlasi vastamine.
- * Näidatakse alles siis, kui vastus on valitud.
+ * Ohutuskriitilistel küsimustel küsitakse pärast tagasisidet, kui kindel kasutaja oli.
+ * Valik salvestab vastuse ja viib edasi.
  */
 export function ConfidenceButtons({ onPick }: { onPick: (c: Confidence) => void }) {
   return (
     <div class="confidence">
-      <p class="bar-label">Vasta: kui kindel oled?</p>
+      <p class="bar-label">Kui kindel olid?</p>
       <div class="confidence-row">
         {CHOICES.map((c) => (
           <button key={c.value} class="primary" onClick={() => onPick(c.value)}>

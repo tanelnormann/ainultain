@@ -17,14 +17,23 @@ interface Props {
 export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
   const pool = useMemo(() => shuffleNotIdentity(item.steps), [item]);
   const [chosen, setChosen] = useState<string[]>([]);
-  const [done, setDone] = useState<{ correct: boolean; confidence?: Confidence } | null>(null);
+  const [done, setDone] = useState<{ correct: boolean } | null>(null);
+  const [confidentError, setConfidentError] = useState(false);
   const remaining = pool.filter((s) => !chosen.includes(s));
   const complete = chosen.length === item.steps.length;
 
-  const submit = (confidence?: Confidence) => {
+  const submit = () => {
     const correct = chosen.every((s, i) => s === item.steps[i]);
-    setDone({ correct, confidence });
-    onAnswer({ kind: 'checked', correct, confidence });
+    setDone({ correct });
+    // Ohutuskriitilisel küsimusel salvestatakse vastus alles pärast kindluse valikut.
+    if (!item.safetyCritical) onAnswer({ kind: 'checked', correct });
+  };
+
+  const pickConfidence = (confidence: Confidence) => {
+    if (!done) return;
+    onAnswer({ kind: 'checked', correct: done.correct, confidence });
+    if (!done.correct && confidence === 'sure') setConfidentError(true);
+    else onNext();
   };
 
   return (
@@ -61,20 +70,17 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
       )}
       {!done && (
         <ActionBar>
-          {complete && item.safetyCritical ? (
-            <ConfidenceButtons onPick={submit} />
-          ) : (
-            <button class="primary wide" disabled={!complete} onClick={() => submit()}>
-              {complete ? 'Kontrolli' : `Vali veel ${remaining.length}`}
-            </button>
-          )}
+          <button class="primary wide" disabled={!complete} onClick={submit}>
+            {complete ? 'Kontrolli' : `Vali veel ${remaining.length}`}
+          </button>
         </ActionBar>
       )}
       {done && (
         <Feedback
           item={item}
           correct={done.correct}
-          confidentError={!done.correct && done.confidence === 'sure'}
+          confidentError={confidentError}
+          action={item.safetyCritical && !confidentError ? <ConfidenceButtons onPick={pickConfidence} /> : undefined}
           packTitle={packTitle}
           given={orderText(chosen)}
           onNext={onNext}

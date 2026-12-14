@@ -33,12 +33,6 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
           {correct ? 'Õige' : 'Vale'}
         </p>
       )}
-      {confidentError && (
-        <p class="warn">
-          Olid kindel, aga vastus oli vale. Just sellised kohad on kõige ohtlikumad, seepärast tuleb see küsimus
-          varsti uuesti.
-        </p>
-      )}
       {answer !== undefined && (
         <p class="answer">
           <span class="label">Õige vastus:</span> {answer}
@@ -83,6 +77,12 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
         </div>
       )}
       <ActionBar>
+        {confidentError && (
+          <p class="warn bar-warn">
+            Olid kindel, aga vastus oli vale. Just sellised kohad on kõige ohtlikumad, seepärast tuleb see küsimus
+            varsti uuesti.
+          </p>
+        )}
         {action ?? (
           <button class="primary wide" onClick={onNext} autoFocus>
             Edasi
