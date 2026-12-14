@@ -1,4 +1,4 @@
-# Kordamine
+# Ainult Ain
 
 Iseõppe kordamisäpp Kaitseliidu üksikvõitlejale. Avalehel valib kasutaja valdkonna:
 

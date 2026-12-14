@@ -34,7 +34,7 @@ export function App() {
       })
       .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
     void requestPersistence();
-    count('/', { title: 'Kordamine' });
+    count('/', { title: 'Ainult Ain' });
     startCounter();
   }, []);
 
@@ -131,7 +131,7 @@ export function App() {
         ) : (
           <h1>
             <button class="title-btn" onClick={() => setScreen({ name: 'home' })}>
-              Kordamine
+              Ainult Ain
             </button>
           </h1>
         )}
