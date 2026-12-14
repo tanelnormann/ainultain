@@ -3,7 +3,7 @@ import type { Confidence } from '../lib/types';
 const CHOICES: { value: Confidence; label: string }[] = [
   { value: 'sure', label: 'Kindel' },
   { value: 'unsure', label: 'Pole kindel' },
-  { value: 'guess', label: 'Pakkusin' }
+  { value: 'guess', label: 'Joppas' }
 ];
 
 /**
