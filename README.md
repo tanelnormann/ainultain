@@ -33,7 +33,12 @@ hajutatud kordamisel.
 - **Varukoopia faili** ja taastamine failist.
 
 Mida äpis teadlikult **ei ole**: seeriad koos nullimisega, elud/südamed, edetabelid, punktid, märgid,
-kiiruspunktid, kontod, server, analüütika, asukoht, välised fondid ja CDN-id.
+kiiruspunktid, kontod, server, jälgiv analüütika, asukoht, välised fondid ja CDN-id.
+
+**Külastuste loendur.** Äpp loeb anonüümselt ainult kahte asja: mitu korda äppi avati ja mitu korda valdkonda
+valiti ([GoatCounter](https://www.goatcounter.com), küpsisteta). Õppimisandmeid ega kasutaja andmeid ei saadeta.
+Võrguta päring jääb tegemata. Loendur töötab alles siis, kui failis `src/config.ts` on `GOATCOUNTER_CODE` täidetud;
+numbrid näeb aadressil `https://KOOD.goatcounter.com`.
 
 Äpp **ei õpeta käelisi oskusi**. Iga küsimuse juures võib olla märge "Harjuta väljas", mis ütleb, mida tuleb
 harjutada praktiliselt, juhendajaga.
