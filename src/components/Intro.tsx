@@ -69,60 +69,6 @@ export function Intro({ packs, onSelectPack, onDone }: Props) {
     </>,
 
     <>
-      <h2>Kolme sorti küsimusi</h2>
-      <p>
-        <strong>Valikvastus:</strong> vali õige variant.
-        <br />
-        <strong>Järjestamine:</strong> pane sammud õigesse järjekorda.
-        <br />
-        <strong>Mälukaart:</strong> mõtle vastus enne välja, siis vaata ja hinda ise:
-      </p>
-      <dl class="grade-list">
-        <dt>Ei mäletanud</dt>
-        <dd>tuleb kohe uuesti</dd>
-        <dt>Raske</dt>
-        <dd>meenus vaevaga</dd>
-        <dt>Mäletasin</dt>
-        <dd>meenus ilma pingutuseta</dd>
-        <dt>Lihtne</dt>
-        <dd>teadsid kohe</dd>
-      </dl>
-      <p>Kui pakkusid huupi, vajuta „Ei mäletanud“. Muidu ei tule küsimus õigel ajal tagasi.</p>
-      <p>
-        Pärast iga vastust näed õiget vastust, lühikest selgitust ja allikat. Mõnel küsimusel on ka „Harjuta
-        väljas“: mida saab väljaõppes käega proovida.
-      </p>
-    </>,
-
-    <>
-      <h2>Kui kindel olid?</h2>
-      <p>
-        Ohutuskriitiliste valik- ja järjestamisküsimuste järel küsib äpp, kui kindel olid. Vastus salvestub alles
-        siis, kui oled valinud.
-      </p>
-      <dl class="grade-list">
-        <dt>Kindel</dt>
-        <dd>teadsid vastust</dd>
-        <dt>Pole kindel</dt>
-        <dd>kahtlesid</dd>
-        <dt>Lihtsalt joppas</dt>
-        <dd>pakkusid huupi ja läks õigesti</dd>
-        <dt>Pakkusin huupi</dt>
-        <dd>pakkusid huupi ja läks valesti</dd>
-      </dl>
-      <p>
-        Kui vastasid õigesti, aga polnud kindel või lihtsalt joppas, tuleb küsimus varem tagasi, sest mälu on veel habras.
-      </p>
-      <p>
-        Kõige ohtlikum on olla kindel ja eksida. Siis näitab äpp hoiatust ja küsimus tuleb järgmisel kordamisel
-        esimeste seas tagasi.
-      </p>
-      <p>
-        <strong>Ole enda vastu aus.</strong> Ainult siis tulevad küsimused õigel ajal tagasi.
-      </p>
-    </>,
-
-    <>
       <h2>Töötab ka ilma võrguta</h2>
       <p>
         Pärast esimest avamist töötab äpp ka ilma võrguta, näiteks metsas või lennukirežiimis. Küsimused on
