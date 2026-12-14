@@ -4,21 +4,68 @@ import { LEVEL_LABEL, topicReadiness } from '../lib/readiness';
 import type { ItemProgress, Pack } from '../lib/types';
 
 interface Props {
-  pack: Pack;
+  packs: Pack[];
+  /** null: kasutaja pole veel valdkonda valinud. */
+  pack: Pack | null;
+  onSelectPack: (id: string) => void;
   progress: Map<string, ItemProgress>;
   onStart: (minutes: 2 | 5 | 10, topic?: string) => void;
   onData: () => void;
   onAbout: () => void;
 }
 
-export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
+const GENERIC_REVIEW_NOTICE =
+  'Ootab ülevaatust. Küsimusi pole veel asjatundja kontrollinud. Kui midagi erineb sellest, mida instruktor õpetab, kehtib instruktori õpetus.';
+
+export function Home({ packs, pack, onSelectPack, progress, onStart, onData, onAbout }: Props) {
+  const [topic, setTopic] = useState<string | undefined>(undefined);
+
+  const chooser = (
+    <div class="area-chooser" role="group" aria-label="Valdkond">
+      {packs.map((p) => (
+        <button
+          key={p.id}
+          class={p.id === pack?.id ? 'area selected' : 'area'}
+          aria-pressed={p.id === pack?.id}
+          onClick={() => onSelectPack(p.id)}
+        >
+          {p.area}
+          <span class="sub">{p.items.length} küsimust</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  const footer = (
+    <nav class="footer-nav">
+      <button class="link" onClick={onData}>
+        Andmed ja varukoopia
+      </button>
+      <button class="link" onClick={onAbout}>
+        Mis see äpp on?
+      </button>
+    </nav>
+  );
+
+  if (!pack)
+    return (
+      <section class="home">
+        <h2>Mida soovid korrata?</h2>
+        <p class="muted">Vali valdkond. Valikut saad hiljem siinsamas muuta.</p>
+        {chooser}
+        {footer}
+      </section>
+    );
+
   const now = new Date();
   const stats = queueStats(pack.items, progress, now);
   const readiness = topicReadiness(pack.items, progress, now);
-  const [topic, setTopic] = useState<string | undefined>(undefined);
+  const [reviewHead, ...reviewRest] = (pack.reviewNotice ?? GENERIC_REVIEW_NOTICE).split('. ');
 
   return (
     <section class="home">
+      <p class="chooser-label muted small">Valdkond</p>
+      {chooser}
       {pack.placeholder && (
         <div class="placeholder-banner" role="alert">
           <strong>PLACEHOLDER-sisu.</strong> Need on näidisküsimused äpi katsetamiseks. Neid pole meditsiiniliselt
@@ -27,9 +74,7 @@ export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
       )}
       {!pack.placeholder && pack.reviewPending && (
         <div class="placeholder-banner" role="alert">
-          <strong>Ootab meditsiinilist ülevaatust.</strong> Küsimused on kirjutatud avalike TCCC juhendite põhjal,
-          aga meditsiinitaustaga inimene pole neid veel kontrollinud. Kui midagi erineb sellest, mida instruktor
-          õpetab, kehtib instruktori õpetus.
+          <strong>{reviewHead}.</strong> {reviewRest.join('. ')}
         </div>
       )}
       <h2>{pack.title}</h2>
@@ -43,7 +88,7 @@ export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
       </p>
 
       <label class="topic-select">
-        Teema:{' '}
+        Alateema:{' '}
         <select value={topic ?? ''} onChange={(e) => setTopic((e.target as HTMLSelectElement).value || undefined)}>
           <option value="">Kõik teemad</option>
           {readiness.map((r) => (
@@ -82,14 +127,7 @@ export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
       </ul>
       <p class="muted small">Näitab ainult teadmiste värskust, mitte käelist oskust.</p>
 
-      <nav class="footer-nav">
-        <button class="link" onClick={onData}>
-          Andmed ja varukoopia
-        </button>
-        <button class="link" onClick={onAbout}>
-          Mis see äpp on?
-        </button>
-      </nav>
+      {footer}
     </section>
   );
 }

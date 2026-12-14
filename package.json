@@ -8,8 +8,8 @@
     "build": "npm run content && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "content": "node scripts/csv-to-json.mjs content/tccc.csv public/content/pakk.json",
-    "check-content": "node scripts/csv-to-json.mjs --check content/tccc.csv"
+    "content": "node scripts/csv-to-json.mjs content public/content/pakid.json",
+    "check-content": "node scripts/csv-to-json.mjs --check content"
   },
   "dependencies": {
     "idb": "8.0.4",

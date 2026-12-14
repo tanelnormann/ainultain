@@ -1,8 +1,13 @@
 # Kordamine
 
-Iseõppe kordamisäpp Kaitseliidu üksikvõitlejale. Esimene teema on **TCCC** (taktikaline lahingumeditsiin).
+Iseõppe kordamisäpp Kaitseliidu üksikvõitlejale. Avalehel valib kasutaja valdkonna:
 
-> **NB: sisu ootab meditsiinilist ülevaatust.** Failis `content/tccc.csv` on 60 TCCC ASM-taseme küsimust
+| Valdkond | Pakk | Küsimusi | Ülevaatus |
+|---|---|---|---|
+| Meditsiin | `content/tccc.csv`: TCCC ja MARCH (ASM-tase) | 60 | ootab meditsiinilist ülevaatust |
+| Side | `content/raadioside.csv`: raadioside kõneprotseduurid | 89 | kontrollitud 2026-12-14 |
+
+> **NB: meditsiini sisu ootab meditsiinilist ülevaatust.** Failis `content/tccc.csv` on 60 TCCC ASM-taseme küsimust
 > (raamistik MARCH, alus CoTCCC TCCC juhend 2026-05-01). Need on AI kirjutatud mustand, mida meditsiinitaustaga
 > inimene pole veel kontrollinud, ja need ei ole ametlik õppematerjal. Äpp näitab seda hoiatust seni, kuni
 > igal real on ülevaataja nimi. Ülevaataja juhend: [content/ULEVAATAJALE.md](content/ULEVAATAJALE.md).
@@ -57,10 +62,21 @@ Pärast esimest avamist töötab äpp ka ilma võrguta ja seda saab telefonis li
 
 Sisu kirjutatakse tabelisse, mitte koodi. Programmeerimist pole vaja.
 
-1. Ava `content/tccc.csv` Excelis, LibreOffice'is või Google Sheetsis.
+1. Ava pakk (nt `content/tccc.csv`) Excelis, LibreOffice'is või Google Sheetsis.
 2. Lisa või muuda ridu (üks rida = üks küsimus). Salvesta CSV-na (UTF-8, eraldaja semikoolon või koma).
 3. Kontrolli: `npm run check-content`. See ütleb rea kaupa, mis on puudu või vale.
-4. `npm run dev` või `npm run build` teeb tabelist automaatselt äpi sisufaili `public/content/pakk.json`.
+4. `npm run dev` või `npm run build` teeb kõigist tabelitest automaatselt äpi sisufaili `public/content/pakid.json`.
+
+### Uue valdkonna lisamine
+
+1. Tee uus tabel `content/<nimi>.csv` (samad veerud nagu allpool).
+2. Tee kõrvale `content/<nimi>.meta.json`:
+   ```json
+   { "id": "<nimi>", "title": "Paki pealkiri", "valdkond": "Nupu nimi avalehel", "description": "Lühikirjeldus.", "placeholder": false }
+   ```
+   Kui küsimused ootavad ülevaatust, lisa ka `"ylevaatuse_hoiatus"`: tekst, mida äpp näitab hoiatusena.
+3. Küsimuste `id` peab olema **üle kõikide pakkide unikaalne** (kasuta paki eesliidet, nt `rs-`). Kontroll annab vea, kui kaks pakki kasutavad sama id-d.
+4. Avalehel tekib uus nupp automaatselt. Valdkonnad on tähestiku järjekorras.
 
 ### Veerud
 
@@ -126,7 +142,8 @@ Automaatne kontroll püüab kinni ainult kõige ilmsemad vead. See ei asenda ini
 - **ts-fsrs** ajastab kordamist (FSRS-algoritm, vaikeparameetrid).
 - **Service Worker** (vite-plugin-pwa) salvestab äpi ja sisu seadmesse, nii et see töötab ilma võrguta.
 - **IndexedDB** (idb) hoiab edenemist.
-- Sisu: `content/*.csv` → `scripts/csv-to-json.mjs` → `public/content/pakk.json`.
+- Sisu: `content/*.csv` + `*.meta.json` → `scripts/csv-to-json.mjs` → `public/content/pakid.json` (kõik pakid ühes failis).
+- Valitud valdkond hoitakse brauseri `localStorage`-is (`kordamine.valitudPakk`).
 
 ```
 content/              sisutabel (CSV) ja paki kirjeldus

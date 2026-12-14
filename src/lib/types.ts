@@ -45,12 +45,22 @@ export type Item = FlashcardItem | McqItem | OrderingItem;
 export interface Pack {
   id: string;
   title: string;
+  /** Valdkond avalehe valikus, nt "Meditsiin" või "Side" (meta.json: "valdkond"). */
+  area: string;
   description: string;
   placeholder: boolean;
   /** Vähemalt üks küsimus ootab ülevaatust. */
   reviewPending?: boolean;
+  /** Hoiatus, mida näidatakse, kuni ülevaatus on tegemata (meta.json: "ylevaatuse_hoiatus"). */
+  reviewNotice?: string;
   generatedAt: string;
   items: Item[];
+}
+
+/** Kõik äpiga kaasas olevad teemapakid (public/content/pakid.json). */
+export interface PackIndex {
+  generatedAt: string;
+  packs: Pack[];
 }
 
 /** Kindlusenupp ohutuskriitilistel küsimustel. */

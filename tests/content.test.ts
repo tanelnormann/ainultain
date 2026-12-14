@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildPack, convertCsv, opsecScan, parseCsv } from '../scripts/lib/content.mjs';
+import { buildPack, checkPacks, convertCsv, opsecScan, parseCsv } from '../scripts/lib/content.mjs';
 
 const HEADER =
   'id;versioon;tyyp;teema;ohutuskriitiline;kysimus;vastus;valed_variandid;sammud;selgitus;valjas_harjutada;allikas;autor;ylevaataja;yle_vaadata_hiljemalt';
@@ -97,6 +97,41 @@ describe('convertCsv', () => {
     const pack = buildPack(meta, items, '2026-01-01T00:00:00Z');
     expect(pack.placeholder).toBe(false);
     if (items.some((i) => i.reviewPending)) expect(meta.description).toMatch(/ÜLEVAATUST/);
+    expect(pack.area).toBe('Meditsiin');
+    expect(pack.reviewNotice).toMatch(/ülevaatust/i);
+  });
+
+  it('raadioside pakk (content/raadioside.csv) läbib kontrolli ja on kontrollituks märgitud', () => {
+    const meta = JSON.parse(readFileSync('content/raadioside.meta.json', 'utf8'));
+    const { items, errors } = convertCsv(readFileSync('content/raadioside.csv', 'utf8'), {
+      placeholderPack: meta.placeholder
+    });
+    expect(errors).toEqual([]);
+    expect(items).toHaveLength(89);
+    expect(items.every((i) => i.id.startsWith('rs-'))).toBe(true);
+    expect(items.some((i) => i.reviewPending)).toBe(false);
+    for (const item of items) expect(item.source.length).toBeGreaterThan(10);
+    // Ülevaataja otsus: "korda" palve on ÜTLE UUESTI, KORDA on vale vastus.
+    const sayAgain = items.find((i) => i.id === 'rs-kor-ytle-uuesti');
+    expect(sayAgain && 'answer' in sayAgain && sayAgain.answer).toMatch(/^ÜTLE UUESTI/);
+    const pack = buildPack(meta, items, '2026-01-01T00:00:00Z');
+    expect(pack.area).toBe('Side');
+    expect(pack.reviewPending).toBe(false);
+  });
+
+  it('kõikide pakkide küsimuste id-d on unikaalsed', () => {
+    const packs = ['tccc', 'raadioside'].map((name) => {
+      const meta = JSON.parse(readFileSync(`content/${name}.meta.json`, 'utf8'));
+      return buildPack(meta, convertCsv(readFileSync(`content/${name}.csv`, 'utf8')).items);
+    });
+    expect(checkPacks(packs)).toEqual([]);
+  });
+
+  it('checkPacks leiab korduva paki id ja küsimuse id', () => {
+    const a = { id: 'a', items: [{ id: 'x' }] };
+    const b = { id: 'a', items: [{ id: 'x' }, { id: 'y' }] };
+    expect(checkPacks([a, b])).toHaveLength(2);
+    expect(checkPacks([a, { id: 'b', items: [{ id: 'y' }] }])).toEqual([]);
   });
 });
 
