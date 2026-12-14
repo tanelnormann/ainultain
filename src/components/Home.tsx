@@ -33,7 +33,6 @@ export function Home({ pack, progress, onStart, onData, onAbout }: Props) {
         </div>
       )}
       <h2>{pack.title}</h2>
-      {pack.description && <p class="pack-description">{pack.description}</p>}
       <p class="today">
         {stats.due > 0
           ? `Täna kordamiseks: ${stats.due} küsimust`
