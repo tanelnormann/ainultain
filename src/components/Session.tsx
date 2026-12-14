@@ -5,6 +5,7 @@ import { currentProgress, review } from '../lib/scheduler';
 import { saveReview } from '../lib/storage';
 import type { Item, ItemProgress, Outcome } from '../lib/types';
 import { Flashcard } from './Flashcard';
+import { FreeText } from './FreeText';
 import { Mcq } from './Mcq';
 import { Ordering } from './Ordering';
 
@@ -115,6 +116,7 @@ export function Session({ initialQueue, progress, onProgress, onFinish, packTitl
       {item.type === 'flashcard' && <Flashcard key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
       {item.type === 'mcq' && <Mcq key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
       {item.type === 'ordering' && <Ordering key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
+      {item.type === 'freetext' && <FreeText key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}
     </section>
   );
 }

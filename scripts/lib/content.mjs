@@ -18,15 +18,17 @@ export const COLUMNS = [
   'allikas',
   'autor',
   'ylevaataja',
-  'yle_vaadata_hiljemalt'
+  'yle_vaadata_hiljemalt',
+  'votmesonad'
 ];
 
 /**
  * Veerud, mis võivad tabelist puududa (vanemad tabelid ilma nendeta töötavad edasi).
  * valede_selgitused: iga vale variandi kohta lühike põhjendus, miks see on vale. Samas järjekorras
- * nagu valed_variandid ja samuti eraldajaga |. Äpp näitab seda nupu „Miks see vale on?“ taga.
+ * nagu valed_variandid ja samuti eraldajaga |. Äpp näitab seda nupu „Miks minu vastus on vale?“ taga.
+ * votmesonad: vaba vastuse küsimuse võtmeosad.
  */
-export const OPTIONAL_COLUMNS = ['valede_selgitused'];
+export const OPTIONAL_COLUMNS = ['valede_selgitused', 'votmesonad'];
 
 /**
  * Kui veerus "ylevaataja" on "OOTAB ÜLEVAATUST" (või muu "ootab ..." tekst), pole küsimust veel
@@ -37,7 +39,8 @@ export const REVIEW_PENDING = /^ootab\b/i;
 const TYPE_MAP = {
   kaart: 'flashcard',
   valik: 'mcq',
-  jarjestus: 'ordering'
+  jarjestus: 'ordering',
+  vaba: 'freetext'
 };
 
 const REQUIRED = [
@@ -145,6 +148,23 @@ function splitList(s) {
     .filter((x) => x !== '');
 }
 
+/**
+ * "KUTSUNG | SIIN/THIS IS | KUULDEL" -> [["KUTSUNG"], ["SIIN", "THIS IS"], ["KUULDEL"]].
+ * @param {string} s
+ * @returns {string[][]}
+ */
+export function parseKeyParts(s) {
+  return s
+    .split('|')
+    .map((p) =>
+      p
+        .split('/')
+        .map((x) => x.trim())
+        .filter((x) => x !== '')
+    )
+    .filter((p) => p.length > 0);
+}
+
 /** @param {string} s */
 function parseBool(s) {
   const v = s.trim().toLowerCase();
@@ -175,7 +195,7 @@ export function convertCsv(csvText, opts = {}) {
   }
 
   const header = rows[0].map((h) => h.trim().toLowerCase());
-  const missingCols = COLUMNS.filter((c) => !OPTIONAL_COLUMNS.includes(c) && !header.includes(c));
+  const missingCols = COLUMNS.filter((c) => !header.includes(c) && !OPTIONAL_COLUMNS.includes(c));
   if (missingCols.length > 0) {
     return { items, errors: [`Tabelist puuduvad veerud: ${missingCols.join(', ')}`], warnings };
   }
@@ -208,7 +228,7 @@ export function convertCsv(csvText, opts = {}) {
 
     const type = TYPE_MAP[/** @type {keyof typeof TYPE_MAP} */ (r.tyyp?.toLowerCase())];
     if (r.tyyp && !type) {
-      rowErrors.push(`${where}: tundmatu tüüp "${r.tyyp}". Lubatud: kaart, valik, jarjestus.`);
+      rowErrors.push(`${where}: tundmatu tüüp "${r.tyyp}". Lubatud: kaart, valik, jarjestus, vaba.`);
     }
 
     const safety = parseBool(r.ohutuskriitiline ?? '');
@@ -278,6 +298,17 @@ export function convertCsv(csvText, opts = {}) {
       if (steps.length < 3) rowErrors.push(`${where}: järjestusülesandel peab olema vähemalt 3 sammu (eraldajaks |).`);
       if (new Set(steps).size !== steps.length) rowErrors.push(`${where}: järjestuse sammud peavad olema erinevad.`);
       item.steps = steps;
+    } else if (type === 'freetext') {
+      // vastus = näidisvastus; votmesonad = osad õiges järjekorras (| vahel, lubatud kujud / vahel);
+      // valed_variandid = sõnad, mis teevad vastuse alati valeks (nt KORDA).
+      const keyParts = parseKeyParts(r.votmesonad ?? '');
+      if (!r.vastus) rowErrors.push(`${where}: vaba vastuse küsimusel peab olema "vastus" (näidisvastus).`);
+      if (keyParts.length === 0) {
+        rowErrors.push(`${where}: vaba vastuse küsimusel peavad olema "votmesonad" (osad eraldajaga |).`);
+      }
+      item.answer = r.vastus;
+      item.keyParts = keyParts;
+      item.forbidden = splitList(r.valed_variandid ?? '');
     }
 
     if (type && type !== 'mcq' && r.valede_selgitused) {
