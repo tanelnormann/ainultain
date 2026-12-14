@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { countAnswer } from '../lib/counter';
 import { requeueIfWrong } from '../lib/queue';
 import { currentProgress, review } from '../lib/scheduler';
 import { saveReview } from '../lib/storage';
@@ -41,6 +42,7 @@ export function Session({ initialQueue, progress, onProgress, onFinish }: Props)
     saveReview(after, entry).catch(() => setSaveError(true));
     setAnswered((n) => n + 1);
     const wrong = outcome.kind === 'checked' ? !outcome.correct : outcome.grade === 1;
+    countAnswer(item.id, !wrong, item.question);
     if (wrong) mistakes.current.set(item.id, { item });
     setQueue((q) => requeueIfWrong(q, item, wrong, requeued.current));
   };

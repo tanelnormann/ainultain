@@ -15,8 +15,14 @@ export function About({ onBack }: { onBack: () => void }) {
       <h3>Privaatsus</h3>
       <ul>
         <li>Kontot pole. Äpp ei tea, kes sa oled.</li>
-        <li>Kõik andmed on ainult selles seadmes. Äpp ei saada midagi välja.</li>
-        <li>Asukohta, analüütikat ega reklaami pole.</li>
+        <li>Sinu õppimise ajalugu ja varukoopia on ainult selles seadmes.</li>
+        <li>
+          Äpp loeb anonüümselt kokku, mitu korda seda avati, mitu korda valdkonda valiti ja mitu korda igale
+          küsimusele vastati õigesti või valesti (GoatCounter, ilma küpsisteta). Nii näeme, millised küsimused on
+          rasked. Kes vastas või millise variandi valisid, see ei lähe kuhugi. Ilma võrguta tehtud vastused
+          saadetakse siis, kui võrk tagasi tuleb.
+        </li>
+        <li>Asukohta, reklaami ega jälgivat analüütikat pole.</li>
       </ul>
       <button class="link" onClick={onBack}>
         ← Tagasi
