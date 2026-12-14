@@ -26,3 +26,22 @@ export function saveSelectedPackId(id: string): void {
     // Privaatrežiimis võib localStorage puududa. Siis küsitakse valikut järgmisel korral uuesti.
   }
 }
+
+const INTRO_KEY = 'kordamine.sissejuhatusNahtud';
+
+/** Kas sissejuhatus on selles seadmes juba näidatud. Kui salvestada ei saa, ei näidata seda igal avamisel uuesti. */
+export function loadIntroSeen(): boolean {
+  try {
+    return localStorage.getItem(INTRO_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
+export function saveIntroSeen(): void {
+  try {
+    localStorage.setItem(INTRO_KEY, '1');
+  } catch {
+    // Privaatrežiimis võib localStorage puududa.
+  }
+}

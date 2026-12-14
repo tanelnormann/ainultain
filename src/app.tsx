@@ -2,10 +2,11 @@ import { useEffect, useState } from 'preact/hooks';
 import { About } from './components/About';
 import { DataPage } from './components/DataPage';
 import { Home } from './components/Home';
+import { Intro } from './components/Intro';
 import { Session, type SessionResult } from './components/Session';
 import { Summary } from './components/Summary';
-import { loadPacks, loadSelectedPackId, saveSelectedPackId } from './lib/content';
-import { buildQueue, SESSION_SIZES } from './lib/queue';
+import { loadIntroSeen, loadPacks, loadSelectedPackId, saveIntroSeen, saveSelectedPackId } from './lib/content';
+import { buildQueue, queueStats, SESSION_SIZES } from './lib/queue';
 import { count, startCounter } from './lib/counter';
 import { loadAllProgress, requestPersistence } from './lib/storage';
 import type { Item, ItemProgress, Pack } from './lib/types';
@@ -15,14 +16,15 @@ type Screen =
   | { name: 'session'; queue: Item[] }
   | ({ name: 'summary' } & SessionResult)
   | { name: 'data' }
-  | { name: 'about' };
+  | { name: 'about' }
+  | { name: 'intro' };
 
 export function App() {
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(loadSelectedPackId());
   const [progress, setProgress] = useState<Map<string, ItemProgress>>(new Map());
   const [error, setError] = useState<string | null>(null);
-  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  const [screen, setScreen] = useState<Screen>(loadIntroSeen() ? { name: 'home' } : { name: 'intro' });
 
   useEffect(() => {
     Promise.all([loadPacks(), loadAllProgress()])
@@ -57,9 +59,30 @@ export function App() {
     count(`valdkond-${id}`, { event: true, title: area ? `Valdkond: ${area}` : undefined });
   };
 
+  const start = (minutes: 2 | 5 | 10, topic?: string) => {
+    if (!pack) return;
+    const queue = buildQueue(pack.items, progress, new Date(), SESSION_SIZES[minutes], topic);
+    if (queue.length > 0) setScreen({ name: 'session', queue });
+  };
+
   let body;
   if (error) body = <p class="warn">{error}</p>;
   else if (!packs) body = <p class="muted">Laen…</p>;
+  else if (screen.name === 'intro')
+    body = (
+      <Intro
+        packs={packs}
+        onSelectPack={(id) => {
+          selectPack(id);
+          saveIntroSeen();
+          setScreen({ name: 'home' });
+        }}
+        onDone={() => {
+          saveIntroSeen();
+          setScreen({ name: 'home' });
+        }}
+      />
+    );
   else if (screen.name === 'home')
     body = (
       <Home
@@ -68,11 +91,7 @@ export function App() {
         pack={pack}
         onSelectPack={selectPack}
         progress={progress}
-        onStart={(minutes, topic) => {
-          if (!pack) return;
-          const queue = buildQueue(pack.items, progress, new Date(), SESSION_SIZES[minutes], topic);
-          if (queue.length > 0) setScreen({ name: 'session', queue });
-        }}
+        onStart={start}
         onData={() => setScreen({ name: 'data' })}
         onAbout={() => setScreen({ name: 'about' })}
       />
@@ -93,12 +112,14 @@ export function App() {
         total={screen.total}
         firstTryCorrect={screen.firstTryCorrect}
         mistakes={screen.mistakes}
+        stats={pack ? queueStats(pack.items, progress, new Date()) : null}
+        onMore={() => start(5)}
         onHome={() => setScreen({ name: 'home' })}
       />
     );
   else if (screen.name === 'data')
     body = <DataPage onBack={() => setScreen({ name: 'home' })} onReplaced={setProgress} />;
-  else body = <About onBack={() => setScreen({ name: 'home' })} />;
+  else body = <About onBack={() => setScreen({ name: 'home' })} onIntro={() => setScreen({ name: 'intro' })} />;
 
   return (
     <div class="shell">

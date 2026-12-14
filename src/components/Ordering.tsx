@@ -21,6 +21,7 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
   const [confidentError, setConfidentError] = useState(false);
   const remaining = pool.filter((s) => !chosen.includes(s));
   const complete = chosen.length === item.steps.length;
+  const placedRight = chosen.filter((s, i) => s === item.steps[i]).length;
 
   const submit = () => {
     const correct = chosen.every((s, i) => s === item.steps[i]);
@@ -38,6 +39,11 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
 
   return (
     <div class="exercise">
+      {!done && (
+        <p class="muted instruction">
+          Puuduta samme õiges järjekorras. Valitud sammu saad tagasi võtta, kui seda uuesti puudutad.
+        </p>
+      )}
       <ol class="chosen">
         {chosen.map((s, i) => {
           const ok = s === item.steps[i];
@@ -55,10 +61,10 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
             </li>
           );
         })}
-        {!done && remaining.length > 0 && <li class="placeholder-step">vali järgmine samm</li>}
+        {!done && remaining.length > 0 && <li class="placeholder-step">{chosen.length + 1}. samm: vali allpool</li>}
       </ol>
       {!done && (
-        <ul class="pool">
+        <ul class="pool" aria-label="Valimata sammud">
           {remaining.map((s) => (
             <li key={s}>
               <button class="step" onClick={() => setChosen([...chosen, s])}>
@@ -85,6 +91,11 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
           given={orderText(chosen)}
           onNext={onNext}
         >
+          {!done.correct && (
+            <p class="partial">
+              {placedRight} sammu {item.steps.length}-st oli õiges kohas.
+            </p>
+          )}
           {!done.correct && (
             <div class="answer">
               <span class="label">Õige järjekord:</span>
