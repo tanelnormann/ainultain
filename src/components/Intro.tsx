@@ -35,6 +35,9 @@ export function Intro({ packs, onSelectPack, onDone }: Props) {
       </ul>
       <p>Teemasid tuleb juurde.</p>
       <p>
+        <strong>See ei ole Kaitseliidu ametlik äpp.</strong>
+      </p>
+      <p>
         Äpp aitab meeles hoida seda, mida väljaõppes õppisid. Käelisi oskusi, näiteks žguti pealepanekut, see ei
         õpeta. Neid saab harjutada ainult praktiliselt, juhendajaga.
       </p>
