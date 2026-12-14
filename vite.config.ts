@@ -16,8 +16,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Kordamine',
-        short_name: 'Kordamine',
+        name: 'Ainult Ain',
+        short_name: 'Ainult Ain',
         description: 'Iseõppe kordamisäpp. Töötab ilma võrguta, kontot pole vaja.',
         lang: 'et',
         start_url: './',

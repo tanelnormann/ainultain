@@ -21,7 +21,7 @@ describe('buildReportMailto', () => {
     const link = buildReportMailto({ contact: TO, item: mcq('rs-001'), packTitle: 'Raadioside', correct: false, given: 'v1' })!;
     const { to, subject, body } = parse(link);
     expect(to).toBe(TO);
-    expect(subject).toBe('Kordamine: viga küsimuses rs-001');
+    expect(subject).toBe('Ainult Ain: viga küsimuses rs-001');
     expect(body).toContain('Pakk: Raadioside');
     expect(body).toContain('Tähis: rs-001 v1');
     expect(body).toContain('Küsimus: K?');

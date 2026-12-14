@@ -58,7 +58,7 @@ export function buildReportMailto({ contact, item, packTitle, correct, given }: 
   if (given !== undefined && correct === false) lines.push(`Minu vastus: ${clip(given)}`);
   lines.push(`Tulemus: ${result}`);
 
-  const subject = `Kordamine: viga küsimuses ${item.id}`;
+  const subject = `Ainult Ain: viga küsimuses ${item.id}`;
   // RFC 6068: reavahetus on %0D%0A.
   const body = lines.join('\r\n');
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
