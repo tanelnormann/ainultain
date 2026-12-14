@@ -65,6 +65,7 @@ button.again { border-color: var(--bad); }
 .badge.placeholder { background: var(--warn-bg); color: inherit; border: 1px dashed #b58b00; }
 
 .today { font-size: 1.05rem; }
+.pack-description { font-size: 0.9rem; color: var(--muted); border-left: 3px solid #b58b00; padding-left: 10px; }
 .topic-select { display: block; margin: 12px 0; }
 .topic-select select { font: inherit; padding: 8px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 .start { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

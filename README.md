@@ -45,8 +45,13 @@ npm run build       # teeb valmis äpi kausta dist/
 npm run preview     # näitab valmis äppi (nagu see oleks päriselt üleval)
 ```
 
-Kaust `dist/` on valmis äpp: tavalised failid, mida saab panna ükskõik millisele staatilisele veebimajutusele
-(näiteks GitHub Pages). Pärast esimest avamist töötab äpp ka ilma võrguta ja seda saab telefonis lisada avakuvale.
+Kaust `dist/` on valmis äpp: tavalised failid, mida saab panna ükskõik millisele staatilisele veebimajutusele.
+
+**GitHub Pages:** iga muudatus `main` harus pannakse automaatselt üles aadressile
+<https://tanelnormann.github.io/kordamine/> (`.github/workflows/pages.yml`). Selleks peab repo
+Settings → Pages → Source olema **GitHub Actions**.
+
+Pärast esimest avamist töötab äpp ka ilma võrguta ja seda saab telefonis lisada avakuvale.
 
 ## Sisu lisamine
 
@@ -135,7 +140,7 @@ tests/                testid
 
 - **TO FILL IN:** kuhu saata sisuvead (`src/config.ts`, `ERROR_REPORT_CONTACT`).
 - **TO FILL IN:** meditsiiniline ülevaataja TCCC pakile (vt `content/ULEVAATAJALE.md`).
-- Kus äpp üles pannakse (nt GitHub Pages) ja kes on andmekaitse mõttes vastutav.
+- Kes on andmekaitse mõttes vastutav.
 - Raporti järgmise etapi asjad: ettevalmistuspakk enne õppust (sihtkuupäevaga), pildilt koha leidmine,
   nädalane meeldetuletus, QR-varukoopia.
 - Pilootkatse 5–10 kasutajaga 4–6 nädalat.
