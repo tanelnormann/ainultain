@@ -172,8 +172,32 @@ describe('convertCsv', () => {
     expect(pack.reviewPending).toBe(false);
   });
 
+  it('kaardilugemise pakk (content/kaardilugemine.csv) läbib kontrolli ja on kontrollituks märgitud', () => {
+    const meta = JSON.parse(readFileSync('content/kaardilugemine.meta.json', 'utf8'));
+    const { items, errors } = convertCsv(readFileSync('content/kaardilugemine.csv', 'utf8'), {
+      placeholderPack: meta.placeholder
+    });
+    expect(errors).toEqual([]);
+    expect(items).toHaveLength(147);
+    expect(items.every((i) => i.id.startsWith('kl-'))).toBe(true);
+    expect(items.filter((i) => i.type === 'freetext')).toHaveLength(2);
+    expect(items.some((i) => i.reviewPending)).toBe(false);
+    for (const item of items) expect(item.source.length).toBeGreaterThan(10);
+    // Numbrilised variandid ("5", "10") järjestab JS objektis ise ümber, seepärast võrdle sorteeritult.
+    for (const i of items)
+      if (i.type === 'mcq') expect(Object.keys(i.whyWrong ?? {}).sort()).toEqual([...i.distractors].sort());
+    // Ülevaatusel eemaldatud read ei tohi tagasi tulla.
+    for (const id of ['kl-mk-amet', 'kl-lm-loikevahe-kv', 'kl-mg-tallinn-ruut', 'kl-ik-kell', 'kl-ik-altar']) {
+      expect(items.find((i) => i.id === id)).toBeUndefined();
+    }
+    expect(meta.description).toMatch(new RegExp(`^${items.length} küsimust`));
+    const pack = buildPack(meta, items, '2026-01-01T00:00:00Z');
+    expect(pack.area).toBe('Kaardilugemine');
+    expect(pack.reviewPending).toBe(false);
+  });
+
   it('kõikide pakkide küsimuste id-d on unikaalsed', () => {
-    const packs = ['tccc', 'raadioside'].map((name) => {
+    const packs = ['tccc', 'raadioside', 'kaardilugemine'].map((name) => {
       const meta = JSON.parse(readFileSync(`content/${name}.meta.json`, 'utf8'));
       return buildPack(meta, convertCsv(readFileSync(`content/${name}.csv`, 'utf8')).items);
     });
