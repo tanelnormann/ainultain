@@ -1,0 +1,7 @@
+{
+  "id": "kaardilugemine",
+  "title": "Kaardilugemine ja orienteerumine",
+  "valdkond": "Kaardilugemine",
+  "description": "147 küsimust kaardilugemisest: mõõtkava, leppemärgid ja horisontaalid, MGRS-koordinaadid, asimuut ja tuhandikud, suunaparand, kompass, kaugused, asukoha määramine ning suund ilma kompassita. Alus: Sõduri käsiraamat (2015), Laskuri maastikuraamat (2018), Kaitseväe e-õppe moodul „Sõjatopograafia“ ja Kruusmanni õpik. Arvutustes on suunaparand alati küsimuses ette antud. Kui midagi erineb sellest, mida instruktor õpetab, kehtib instruktori õpetus.",
+  "placeholder": false
+}
