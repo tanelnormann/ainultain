@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { FlashcardItem, Outcome } from '../lib/types';
 import { ActionBar } from './ActionBar';
 import { Feedback } from './Feedback';
+import { GradeButtons } from './GradeButtons';
 
 interface Props {
   item: FlashcardItem;
@@ -47,20 +48,14 @@ export function Flashcard({ item, onAnswer, onNext, packTitle }: Props) {
         action={
           <div>
             <p class="bar-label">Kuidas läks? Ole enda vastu aus.</p>
-            <div class="grades">
-              {GRADES.map((g) => (
-                <button
-                  key={g.grade}
-                  class={g.grade === 1 ? 'again' : ''}
-                  onClick={() => {
-                    onAnswer({ kind: 'self', grade: g.grade });
-                    onNext();
-                  }}
-                >
-                  {g.label}
-                </button>
-              ))}
-            </div>
+            <GradeButtons
+              fail={GRADES[0]}
+              pass={GRADES.slice(1)}
+              onGrade={(grade) => {
+                onAnswer({ kind: 'self', grade });
+                onNext();
+              }}
+            />
           </div>
         }
       />

@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // Kõik failid (ka sisupakk) laetakse esimesel avamisel seadmesse.
 // Pärast seda töötab äpp täiesti ilma võrguühenduseta.
+// Kirjatüüp (Atkinson Hyperlegible Next) on äpi enda failides, mitte välisest serverist.
 // NB: siia ei lisata väliseid fonte, CDN-e ega analüütikat. Ainus väline päring on küpsisteta
 // anonüümne loendur (src/lib/counter.ts), mis võrguta ootab seadmes ja saadetakse hiljem.
 export default defineConfig({
@@ -33,7 +34,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,json,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true
       }

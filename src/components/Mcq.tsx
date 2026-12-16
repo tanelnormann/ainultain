@@ -4,6 +4,7 @@ import type { Confidence, McqItem, Outcome } from '../lib/types';
 import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
+import { Icon } from './Icon';
 
 interface Props {
   item: McqItem;
@@ -40,25 +41,31 @@ export function Mcq({ item, onAnswer, onNext, packTitle }: Props) {
       <ul class="options">
         {options.map((o) => {
           let cls = 'option';
-          let mark: string | null = null;
+          let mark: 'check' | 'x' | null = null;
+          let tag: string | null = null;
           if (done) {
             if (o === item.answer) {
               cls += ' correct';
-              mark = '✓';
+              mark = 'check';
+              tag = 'Õige vastus';
             } else if (o === picked) {
               cls += ' wrong';
-              mark = '✗';
+              mark = 'x';
+              tag = 'Sinu vastus';
             }
           } else if (o === picked) cls += ' selected';
           return (
             <li key={o}>
               <button class={cls} disabled={!!done} aria-pressed={o === picked} onClick={() => setPicked(o)}>
                 {mark && (
-                  <span class="mark" aria-label={mark === '✓' ? 'õige' : 'vale'}>
-                    {mark}
+                  <span class="mark" role="img" aria-label={mark === 'check' ? 'õige' : 'vale'}>
+                    <Icon name={mark} />
                   </span>
                 )}
-                {o}
+                <span class="opt-text">
+                  {tag && <span class="opt-tag">{tag}</span>}
+                  {o}
+                </span>
               </button>
             </li>
           );
