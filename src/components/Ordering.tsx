@@ -4,6 +4,7 @@ import type { Confidence, OrderingItem, Outcome } from '../lib/types';
 import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
+import { Icon } from './Icon';
 import { orderText } from '../lib/report';
 
 interface Props {
@@ -52,8 +53,8 @@ export function Ordering({ item, onAnswer, onNext, packTitle }: Props) {
             <li key={s}>
               <button class={cls} disabled={!!done} onClick={() => setChosen(chosen.filter((c) => c !== s))}>
                 {done && (
-                  <span class="mark" aria-label={ok ? 'õiges kohas' : 'vales kohas'}>
-                    {ok ? '✓' : '✗'}
+                  <span class="mark" role="img" aria-label={ok ? 'õiges kohas' : 'vales kohas'}>
+                    <Icon name={ok ? 'check' : 'x'} />
                   </span>
                 )}
                 {s}

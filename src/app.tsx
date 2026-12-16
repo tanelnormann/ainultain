@@ -112,6 +112,8 @@ export function App() {
         total={screen.total}
         firstTryCorrect={screen.firstTryCorrect}
         mistakes={screen.mistakes}
+        sure={screen.sure}
+        sureCorrect={screen.sureCorrect}
         stats={pack ? queueStats(pack.items, progress, new Date()) : null}
         onMore={() => start(5)}
         onHome={() => setScreen({ name: 'home' })}

@@ -5,6 +5,7 @@ import { currentProgress, review } from '../lib/scheduler';
 import { saveReview } from '../lib/storage';
 import type { Item, ItemProgress, Outcome } from '../lib/types';
 import { Flashcard } from './Flashcard';
+import { Icon } from './Icon';
 import { FreeText } from './FreeText';
 import { Mcq } from './Mcq';
 import { Ordering } from './Ordering';
@@ -19,6 +20,9 @@ export interface SessionResult {
   /** Mitu neist läks esimesel korral õigesti. */
   firstTryCorrect: number;
   mistakes: Mistake[];
+  /** Mitu korda vastas kasutaja esimesel katsel „Kindel“ ja mitu neist oli õige. */
+  sure: number;
+  sureCorrect: number;
 }
 
 interface Props {
@@ -45,6 +49,7 @@ export function Session({ initialQueue, progress, onProgress, onFinish, packTitl
   const mistakes = useRef<Map<string, Mistake>>(new Map());
   const requeued = useRef<Set<string>>(new Set());
   const firstTry = useRef<Map<string, boolean>>(new Map());
+  const sureAnswers = useRef<Map<string, boolean>>(new Map());
 
   // Uus küsimus algab alati ekraani ülaosast.
   useEffect(() => {
@@ -60,7 +65,15 @@ export function Session({ initialQueue, progress, onProgress, onFinish, packTitl
   const result = (): SessionResult => {
     let ok = 0;
     for (const v of firstTry.current.values()) if (v) ok++;
-    return { total: firstTry.current.size, firstTryCorrect: ok, mistakes: [...mistakes.current.values()] };
+    let sureCorrect = 0;
+    for (const v of sureAnswers.current.values()) if (v) sureCorrect++;
+    return {
+      total: firstTry.current.size,
+      firstTryCorrect: ok,
+      mistakes: [...mistakes.current.values()],
+      sure: sureAnswers.current.size,
+      sureCorrect
+    };
   };
 
   const handleAnswer = (outcome: Outcome) => {
@@ -71,7 +84,10 @@ export function Session({ initialQueue, progress, onProgress, onFinish, packTitl
     saveReview(after, entry).catch(() => setSaveError(true));
     const wrong = outcome.kind === 'checked' ? !outcome.correct : outcome.grade === 1;
     countAnswer(item.id, !wrong, item.question);
-    if (!firstTry.current.has(item.id)) firstTry.current.set(item.id, !wrong);
+    if (!firstTry.current.has(item.id)) {
+      firstTry.current.set(item.id, !wrong);
+      if (outcome.kind === 'checked' && outcome.confidence === 'sure') sureAnswers.current.set(item.id, !wrong);
+    }
     if (wrong) mistakes.current.set(item.id, { item });
     // Järjekord uuendatakse kohe ka ref-is, et kohe järgnev "edasi" (mälukaardi hinne) näeks seda.
     queueRef.current = requeueIfWrong(queueRef.current, item, wrong, requeued.current);
@@ -110,7 +126,12 @@ export function Session({ initialQueue, progress, onProgress, onFinish, packTitl
       <p class="topic">
         {item.topic}
         {isRepeat && <span class="badge repeat">kordus</span>}
-        {item.safetyCritical && <span class="badge">ohutuskriitiline</span>}
+        {item.safetyCritical && (
+          <span class="badge crit">
+            <Icon name="siren" />
+            ohutuskriitiline
+          </span>
+        )}
       </p>
       <h2 class="question">{item.question}</h2>
       {item.type === 'flashcard' && <Flashcard key={key} item={item} onAnswer={handleAnswer} onNext={next} packTitle={packTitle} />}

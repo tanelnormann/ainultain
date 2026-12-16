@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { ERROR_REPORT_CONTACT } from '../config';
 import { buildReportMailto } from '../lib/report';
 import type { Item } from '../lib/types';
 import { ActionBar } from './ActionBar';
+import { Icon } from './Icon';
 
 interface Props {
   item: Item;
@@ -26,18 +27,12 @@ interface Props {
 /** Pärast iga vastust: õige vastus + üks lause selgitust. Kunagi ei pea uuesti vastama. */
 export function Feedback({ item, correct, answer, children, confidentError, packTitle, given, whyWrong, onNext, action }: Props) {
   const [reporting, setReporting] = useState(false);
-  const [showWhy, setShowWhy] = useState(false);
-  const whyRef = useRef<HTMLDivElement>(null);
-  // Avatud selgitus võib jääda ekraani alla nupuriba taha, seepärast keritakse see nähtavale.
-  useEffect(() => {
-    if (showWhy) whyRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
-  }, [showWhy]);
   const mailto = buildReportMailto({ contact: ERROR_REPORT_CONTACT, item, packTitle, correct, given });
   return (
     <div class="feedback" role="status">
       {correct !== null && (
         <p class={correct ? 'verdict ok' : 'verdict bad'}>
-          <span aria-hidden="true">{correct ? '✓ ' : '✗ '}</span>
+          <Icon name={correct ? 'check' : 'x'} />
           {correct ? 'Õige' : 'Vale'}
         </p>
       )}
@@ -47,16 +42,10 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
         </p>
       )}
       {correct === false && whyWrong && (
-        <div class="why">
-          <button class="why-btn" aria-expanded={showWhy} onClick={() => setShowWhy(!showWhy)}>
-            {showWhy ? 'Peida selgitus' : 'Miks minu vastus on vale?'}
-          </button>
-          {showWhy && (
-            <div class="why-text" ref={whyRef}>
-              <p>{whyWrong}</p>
-              {item.reviewPending && <p class="muted small">Ootab meditsiinilist ülevaatust.</p>}
-            </div>
-          )}
+        <div class="why-text">
+          <p class="label">Miks sinu vastus on vale?</p>
+          <p>{whyWrong}</p>
+          {item.reviewPending && <p class="muted small">Ootab meditsiinilist ülevaatust.</p>}
         </div>
       )}
       {children}
@@ -100,6 +89,7 @@ export function Feedback({ item, correct, answer, children, confidentError, pack
       <ActionBar>
         {confidentError && (
           <p class="warn bar-warn">
+            <Icon name="alert" />
             Olid kindel, aga vastus oli vale. Just sellised kohad on kõige ohtlikumad, seepärast tuleb see küsimus
             varsti uuesti.
           </p>

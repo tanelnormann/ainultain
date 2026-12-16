@@ -4,6 +4,8 @@ import type { Confidence, FreeTextItem, Outcome } from '../lib/types';
 import { ActionBar } from './ActionBar';
 import { ConfidenceButtons } from './Confidence';
 import { Feedback } from './Feedback';
+import { GradeButtons } from './GradeButtons';
+import { Icon } from './Icon';
 
 interface Props {
   item: FreeTextItem;
@@ -13,9 +15,9 @@ interface Props {
 }
 
 const SELF_GRADES: { grade: 1 | 2 | 3; label: string }[] = [
-  { grade: 3, label: 'Õige' },
+  { grade: 1, label: 'Vale' },
   { grade: 2, label: 'Osaliselt' },
-  { grade: 1, label: 'Vale' }
+  { grade: 3, label: 'Õige' }
 ];
 
 const STATUS_TEXT = { ok: 'olemas', missing: 'puudub', misplaced: 'vales kohas' } as const;
@@ -100,16 +102,16 @@ export function FreeText({ item, onAnswer, onNext, packTitle }: Props) {
         <ul class="parts" aria-label="Kontrollitud osad">
           {result.parts.map((p, i) => (
             <li key={i} class={`part ${p.status}`}>
-              <span class="mark" aria-hidden="true">
-                {p.status === 'ok' ? '✓' : p.status === 'missing' ? '✗' : '↕'}
+              <span class="mark">
+                <Icon name={p.status === 'ok' ? 'check' : p.status === 'missing' ? 'x' : 'moved'} />
               </span>
               {p.label} <span class="muted small">{STATUS_TEXT[p.status]}</span>
             </li>
           ))}
           {result.forbiddenFound.map((f) => (
             <li key={`x-${f}`} class="part forbidden">
-              <span class="mark" aria-hidden="true">
-                ✗
+              <span class="mark">
+                <Icon name="x" />
               </span>
               {f} <span class="muted small">seda siin ei öelda</span>
             </li>
@@ -161,20 +163,14 @@ export function FreeText({ item, onAnswer, onNext, packTitle }: Props) {
         action={
           <div>
             <p class="bar-label">Kuidas hindad oma vastust? Ole enda vastu aus.</p>
-            <div class="confidence-row">
-              {SELF_GRADES.map((g) => (
-                <button
-                  key={g.grade}
-                  class={g.grade === 1 ? 'again' : ''}
-                  onClick={() => {
-                    onAnswer({ kind: 'self', grade: g.grade });
-                    onNext();
-                  }}
-                >
-                  {g.label}
-                </button>
-              ))}
-            </div>
+            <GradeButtons
+              fail={SELF_GRADES[0]}
+              pass={SELF_GRADES.slice(1)}
+              onGrade={(grade) => {
+                onAnswer({ kind: 'self', grade: grade as 1 | 2 | 3 });
+                onNext();
+              }}
+            />
           </div>
         }
       >

@@ -22,7 +22,7 @@ export function ConfidenceButtons({ correct, onPick }: { correct: boolean; onPic
       <p class="bar-label">Kui kindel olid?</p>
       <div class="confidence-row">
         {confidenceChoices(correct).map((c) => (
-          <button key={c.value} class="primary" onClick={() => onPick(c.value)}>
+          <button key={c.value} class="scale" onClick={() => onPick(c.value)}>
             {c.label}
           </button>
         ))}

@@ -11,7 +11,7 @@ interface Props extends SessionResult {
 }
 
 /** Sessiooni lõpp: vigade ülevaade on tasuta ja hästi nähtav, ilma punktide ja karistuseta. */
-export function Summary({ total, firstTryCorrect, mistakes, stats, onMore, onHome }: Props) {
+export function Summary({ total, firstTryCorrect, mistakes, sure, sureCorrect, stats, onMore, onHome }: Props) {
   const canMore = !!stats && stats.due + stats.fresh > 0;
   return (
     <section class="summary">
@@ -19,6 +19,12 @@ export function Summary({ total, firstTryCorrect, mistakes, stats, onMore, onHom
       <p class="score">
         {firstTryCorrect} / {total} õigesti esimesel korral.
       </p>
+      {sure > 0 && (
+        <p class={sureCorrect < sure ? 'calibration off' : 'calibration'}>
+          Kui vastasid „Kindel“, olid õige {sureCorrect} korral {sure}-st.
+          {sureCorrect < sure && ' Kindel, aga vale on kõige ohtlikum viga.'}
+        </p>
+      )}
       {stats && <p class="next">{nextText(stats)}</p>}
       <p>Valesti läinud küsimused tulevad varsti uuesti ette, nii et sa ei pea neid ise meeles pidama.</p>
       {mistakes.length > 0 && (
